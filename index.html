@@ -216,22 +216,35 @@ const mig=()=>{rv();['tkb','kk','kkd','rac','nk'].forEach(k=>{if(!Array.isArray(
 [['dh','SON'],['nh','PON']].forEach(([k,pf])=>S[k].filter(x=>!x.ma).sort((a,b)=>(a.t||0)-(b.t||0)).forEach(x=>{x.ma=nextMa(pf,S[k])}))};
 mig();
 /* ===== LƯU DỮ LIỆU: theo từng bảng (T:sp, T:dh...), gộp nhiều lần lưu, chỉ ghi bảng có thay đổi ===== */
-let DIRTY=new Set(),ALLD=false,svT=0,TJ={},svP=null;
+let DIRTY=new Set(),ALLD=false,svT=0,TJ={},svP=null,SVB=0,LSV=null;
 const save=(...ks)=>{SVN++;rv();vaultSync();if(!S.cfg.tkv){tkInit();ks.length&&ks.push('tkb','cfg')}try{LS.s('bhChg',LS.g('bhChg',0)+1)}catch(e){}if(!ks.length)ALLD=true;else ks.forEach(k=>DIRTY.add(k));clearTimeout(svT);svT=setTimeout(flush,250)};
 function flush(){clearTimeout(svT);svT=0;const keys=ALLD?Object.keys(S):[...DIRTY].filter(k=>k in S);ALLD=false;DIRTY.clear();
 const w={};keys.forEach(k=>{const j=JSON.stringify(S[k]);if(TJ[k]!==j)w[k]=j});if(!Object.keys(w).length)return svP||Promise.resolve(true);
-const ks=Object.keys(S);const run=()=>idbRun(s=>{for(const k in w)s.put(w[k],'T:'+k);s.put(ks,'T:keys')},'k').then(()=>{Object.assign(TJ,w);try{localStorage.removeItem('bh')}catch(e){}return true})
-.catch(()=>{try{localStorage.setItem('bh',JSON.stringify(S))}catch(e){alert('Không lưu được dữ liệu (bộ nhớ đầy hoặc bị chặn). Hãy xuất sao lưu ngay ở tab Thống kê.')}return false});
+const ks=Object.keys(S),meta={t:Date.now(),sp:S.sp.length,dh:S.dh.length,kh:S.kh.length};SVB++;const run=()=>idbRun(s=>{for(const k in w)s.put(w[k],'T:'+k);s.put(ks,'T:keys');s.put(meta,'T:meta')},'k').then(()=>{Object.assign(TJ,w);LSV=meta;SVB--;try{localStorage.removeItem('bh')}catch(e){}return true})
+.catch(()=>{SVB--;try{localStorage.setItem('bh',JSON.stringify(S))}catch(e){alert('Không lưu được dữ liệu (bộ nhớ đầy hoặc bị chặn). Hãy xuất sao lưu ngay ở tab Thống kê.')}return false});
 svP=(svP||Promise.resolve()).then(run);return svP}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(svT||ALLD||DIRTY.size))flush()});window.addEventListener('pagehide',()=>{if(svT||ALLD||DIRTY.size)flush()});
+window.addEventListener('beforeunload',e=>{if(svT||ALLD||DIRTY.size||SVB>0){flush();e.preventDefault();e.returnValue='Đang lưu dữ liệu, chờ vài giây rồi hãy đóng.';return e.returnValue}});
 const QS={},qk=id=>tab+'|'+nsub+'|'+dsub+'|'+id;
 const sq=id=>{const e=$('#'+id);if(e)QS[qk(id)]=e.value};
-const APPV='v32';
+async function saveVerify(){try{await flush();await (svP||Promise.resolve());const m=await idbGet('T:meta'),sp=await idbGet('T:sp');const n=sp?JSON.parse(sp).length:0;
+if(m&&n===S.sp.length)return '✓ Đã lưu vào máy: '+n+' sản phẩm, '+m.dh+' đơn hàng. Có thể tắt app.';return '⚠ CHƯA lưu được vào máy (đọc lại được '+n+'/'+S.sp.length+' SP). Đừng tắt app, bấm Kiểm tra lưu trữ trong Thống kê.'}catch(e){return '⚠ CHƯA lưu được vào máy: '+e.message}}
+const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}};
+const brName=()=>{const u=navigator.userAgent;return /coc_coc|CocCoc/i.test(u)?'Cốc Cốc':/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'khác'};
+const tm=t=>{const d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};
+async function stCheck(){const L=[];L.push('Trình duyệt: '+brName()+(isApp()?' · mở dạng app (đúng)':' · mở dạng trang web thường'));L.push('Địa chỉ: '+decodeURI(location.href).slice(0,120));
+try{const k='T:_test',v=Date.now();await idbRun(s=>s.put(v,k),'k');const r=await idbGet(k);L.push(r===v?'Ghi/đọc bộ nhớ: ✓ hoạt động':'Ghi/đọc bộ nhớ: ✗ đọc lại sai')}catch(e){L.push('Ghi/đọc bộ nhớ: ✗ LỖI '+e.message)}
+try{await flush();await (svP||Promise.resolve());const m=await idbGet('T:meta'),sp=await idbGet('T:sp');L.push('Đang lưu trong máy: '+(sp?JSON.parse(sp).length:0)+' SP · đang hiển thị: '+S.sp.length+' SP');if(m)L.push('Lần lưu gần nhất: '+tm(m.t))}catch(e){L.push('Đọc dữ liệu đã lưu: ✗ '+e.message)}
+try{if(navigator.storage&&navigator.storage.persisted)L.push('Lưu trữ bền vững: '+((await navigator.storage.persisted())?'có':'không (trình duyệt có thể tự xoá khi thiếu dung lượng)'))}catch(e){}
+if(location.protocol=='file:'&&!isApp())L.push('\n⚠ Bạn đang mở file app trực tiếp. Dữ liệu ở đây KHÁC dữ liệu của app. Hãy mở bằng biểu tượng "Bán Hàng" trên Desktop.');
+alert('KIỂM TRA LƯU TRỮ\n\n'+L.join('\n'))}
+const APPV='v35';
 const LS={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let NEWV=false;
 const bkMark=()=>{LS.s('bhLBK',Date.now());LS.s('bhChg',0)};
 const bkDays=()=>{const t=LS.g('bhLBK',0);return t?Math.floor((Date.now()-t)/864e5):null};
 function bkBan(){if(document.body&&document.body.classList.contains('mfull'))return'';let o='';
+if(location.protocol=='file:'&&!isApp())o+=`<div class="topban" style="border-left-color:var(--rr)"><span>⚠ Bạn đang mở file app trực tiếp bằng ${brName()}, không phải biểu tượng <b>Bán Hàng</b>. Dữ liệu ở cửa sổ này <b>khác</b> dữ liệu của app. Hãy đóng cửa sổ này và mở app bằng biểu tượng Bán Hàng trên Desktop.</span></div>`;
 if(MIGP)o+=`<div class="topban up"><span>Đang tối ưu kho ảnh (chỉ một lần, không tắt app): <b id=migp>${MIGP}</b></span></div>`;
 if(NEWV)o+=`<div class="topban up"><span>Đã có phiên bản mới của app.</span><button class=b onclick="flush().then(()=>location.reload())">Cập nhật ngay</button></div>`;
 const n=+(S.cfg.bkN||3),d=bkDays(),has=S.sp.length+S.dh.length>0,chg=LS.g('bhChg',0),sn=LS.g('bhSnz','');
@@ -249,7 +262,7 @@ function render(){if(document.body)document.body.classList.toggle('mfull',isMob(
 /* ===== ẢNH ===== */
 let IM={},pim=[],pid=null,nimgs=[];
 let _db;const idbO=()=>_db||(_db=new Promise((ok,no)=>{const r=indexedDB.open('bh-img',3);r.onupgradeneeded=()=>{const d=r.result;['i','k','b'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
-const idbRun=(fn,st='i')=>idbO().then(d=>new Promise((ok,no)=>{const t=d.transaction(st,'readwrite');fn(t.objectStore(st));t.oncomplete=ok;t.onerror=()=>no(t.error)}));
+const idbRun=(fn,st='i')=>idbO().then(d=>new Promise((ok,no)=>{const t=d.transaction(st,'readwrite');fn(t.objectStore(st));t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||new Error('Giao dịch lưu bị huỷ'))}));
 const idbGet=(k,st='k')=>idbO().then(d=>new Promise((ok,no)=>{const q=d.transaction(st).objectStore(st).get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
 const idbKeys=st=>idbO().then(d=>new Promise((ok,no)=>{const q=d.transaction(st).objectStore(st).getAllKeys();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error)}));
 /* ===== KHO ẢNH DẠNG FILE (Blob) — IM chỉ giữ tham chiếu "idb:<mã băm>:<byte>", ảnh thật nằm trong store 'b' ===== */
@@ -795,19 +808,20 @@ ${pt=='tuy'?`<div class=r style="margin-top:8px;flex-wrap:nowrap;gap:8px"><input
 <div class=mu style="margin-top:8px"><b>${lbl()}</b></div></div>`}
 
 /* ===== THỐNG KÊ ===== */
-function fin(fr,to){const inR=x=>x.ngay>=fr&&x.ngay<=to,inT=x=>{const g=x.ngayTT||x.ngay;return g>=fr&&g<=to};
-const Dh=S.dh.filter(d=>d.tt=='ht'),D=Dh.filter(inT);
+/* Doanh thu = tổng giá trị đơn theo NGÀY ĐƠN, mọi tình trạng (tạo, đang thực hiện, hoàn thành), chỉ bỏ đơn đã huỷ; không phụ thuộc đã thanh toán hay chưa */
+function fin(fr,to){const inR=x=>x.ngay>=fr&&x.ngay<=to;
+const Dh=S.dh.filter(d=>d.tt!='huy'),D=Dh.filter(inR),daThu=D.filter(d=>d.tt=='ht').reduce((a,d)=>a+ptra(d),0);
 const ban=sum(D,'tong'),ck=D.reduce((a,d)=>a+(d.ck||0),0),tl=(S.cfg&&S.cfg.tlv||0)/100,von0=D.reduce((a,d)=>a+(d.von!=null?d.von:Math.round(ptra(d)*tl)),0),noCost=D.filter(d=>d.von==null).length;
 const R=[];Dh.forEach(d=>(d.tra||[]).forEach(r=>{{const g=r.ngayNhan||r.ngay;if(rNhan(r)&&g>=fr&&g<=to)R.push(r)}}));
 const tra=sum(R,'giaTri'),von=von0-R.reduce((a,r)=>a+(r.von!=null?r.von:Math.round(r.giaTri*tl)),0),thu=S.cp.filter(c=>c.loai=='thu'&&inR(c)),chi=S.cp.filter(c=>c.loai!='thu'&&inR(c));
 const thuc=ban-tra,dt=thuc-ck,tn=sum(thu,'sotien'),cp=sum(chi,'sotien');
-return{D,ban,ck,tra,thuc,von,dt,tn,cp,gop:dt-von,ln:dt+tn-von-cp,nTra:R.length,noCost}}
+return{D,ban,ck,tra,thuc,von,dt,tn,cp,gop:dt-von,ln:dt+tn-von-cp,nTra:R.length,noCost,daThu,chuaThu:Math.max(0,D.reduce((a,d)=>a+ptra(d),0)-daThu),nChua:D.filter(d=>d.tt!='ht').length}}
 function bcData(){const[fr,to]=rng(),inR=x=>x.ngay>=fr&&x.ngay<=to;
 const A=fin(fr,to),pr=prevRng(),B=pr?fin(pr[0],pr[1]):null;
 const W=S.dh.filter(d=>d.tt=='xuat'&&inR(d)),H=S.dh.filter(d=>d.tt=='huy'&&inR(d)),N=S.nh.filter(inR),C=S.cp.filter(inR),RN=S.nh.flatMap(d=>d.tra||[]),rIn=RN.filter(r=>r.tr&&(r.ngayTra||r.ngay)>=fr&&(r.ngayTra||r.ngay)<=to),rPe=RN.filter(r=>!r.hoan&&r.ngay>=fr&&r.ngay<=to);
 const row=(t,k,ind,bold)=>{const a=A[k],b=B?B[k]:null,ch=b===null?'—':b==0?(a==0?'0%':'—'):Math.round((a-b)/Math.abs(b)*100)+'%';
 return `<tr style="${bold?'font-weight:700':''}"><td style="padding:5px 0 5px ${ind*14}px">${t}</td><td style="text-align:right">${money(a)}</td><td style="text-align:right" class=mu>${b===null?'—':money(b)}</td><td style="text-align:right" class=mu>${ch}</td></tr>`};
-const pm={};A.D.forEach(d=>{const k=d.pttt||'Chưa ghi nhận';pm[k]=(pm[k]||0)+ptra(d)});
+const pm={};A.D.forEach(d=>{const k=d.tt!='ht'?'Chưa thanh toán':(d.pttt||'Chưa ghi nhận');pm[k]=(pm[k]||0)+ptra(d)});
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const nowD=new Date(),t0=iso(nowD),wd=(nowD.getDay()+6)%7,w0=new Date(nowD.getFullYear(),nowD.getMonth(),nowD.getDate()-wd),w1=new Date(w0.getFullYear(),w0.getMonth(),w0.getDate()+6);
 const mM=new Date(nowD.getFullYear(),nowD.getMonth()+1,0);
@@ -840,6 +854,7 @@ ${S.dh.some(d=>d.ls)?`<label>Giá vốn ước tính cho đơn nhập từ Sapo 
 <div class=r><button class=b onclick="xuatXlsx()">Xuất file Excel</button></div></div>
 <div class=c><b>Sao lưu dữ liệu</b><div class=mu>Dữ liệu chỉ nằm trên thiết bị này. Hãy xuất file sao lưu định kỳ.</div>
 <div class=mu>Dùng offline: ${swOK?'<span class=ok>đã sẵn sàng</span>':'chưa bật (cần mở app bằng địa chỉ web https một lần)'}${stPer===true?' · lưu trữ bền vững: có':''}</div>
+<div class=mu>Đã lưu vào máy: ${LSV?'<span class=ok>'+tm(LSV.t)+' ('+LSV.sp+' SP, '+LSV.dh+' đơn)</span>':'chưa có lần lưu nào trong phiên này'} <button class="b g" style="padding:4px 10px;margin-left:6px" onclick="stCheck()">Kiểm tra lưu trữ</button></div>
 ${(()=>{const d=bkDays();return `<div style="margin-top:6px">Sao lưu gần nhất: <b>${d==null?'chưa có':d==0?'hôm nay':d+' ngày trước'}</b> · Nhắc sao lưu sau <select onchange="S.cfg.bkN=+this.value;save('cfg');render()" style="width:auto;display:inline-block;padding:4px 6px">${[1,2,3,5,7].map(x=>`<option ${+(S.cfg.bkN||3)==x?'selected':''} value=${x}>${x} ngày</option>`).join('')}</select> · Phiên bản app: <b>${APPV}</b> · Thư viện Excel: <span id=xlsi>${xlsInfo()}</span></div>`})()}
 ${(()=>{const v=vaultStat();return `<div class=mu style="margin-top:6px"><b>Kho ảnh cố định trong máy:</b> ${v.n} ảnh / ${v.pr} sản phẩm · ${v.mb.toFixed(1)} MB${v.or?` · <span class=ok>${v.or} ảnh chờ gắn lại theo SKU</span>`:''}<br>Ảnh không bị xoá khi "Xoá dữ liệu" hay "Khôi phục"; chỉ được bổ sung thêm.</div>`})()}
 <div class=r style="margin-top:8px"><button class=b id=bkjb onclick="bk()">Xuất sao lưu JSON (kèm ảnh)</button><button class="b g" onclick="imp('bk')">Khôi phục từ JSON</button></div>
@@ -888,7 +903,7 @@ const asc=[...BD].reverse();let body='',gr=[];
 const flush=()=>{if(!gr.length)return;const a=gr[gr.length-1].s,z=gr[0].s;body+=`<tr><td colspan="${cols.length}" style="padding:2px 4px;text-align:center;font-size:12px;color:var(--mu);opacity:.85">· ${gr.length>1?a+' – '+z+' · '+gr.length+' '+unit+' không có đơn':a+' · không có đơn'} ·</td></tr>`;gr=[]};
 asc.forEach(b=>{if(emp(b))gr.push(b);else{flush();body+=bcTr(line(b))}});flush();
 const tb=`<div class=cvb style="display:flex;background:var(--bg);border-radius:10px;padding:3px;margin:8px 0 4px">${[['dt','Doanh thu'],['lp','Lợi nhuận']].map(t=>`<button onclick="bcDt='${t[0]}';render()" style="flex:1;border:0;border-radius:8px;padding:8px 4px;font-size:14px;font-weight:700;cursor:pointer;background:${bcDt==t[0]?'var(--pr)':'transparent'};color:${bcDt==t[0]?'#fff':'var(--mu)'}">${t[1]}</button>`).join('')}</div>`;
-return bcCard('rev','DOANH THU',money(A.dt),A.D.length+' đơn hàng',pctP(A.dt,B?B.dt:null),'<b>Doanh thu</b> = tổng giá trị đơn đã hoàn thành, đã trừ hàng trả lại và chiết khấu.')
+return bcCard('rev','DOANH THU',money(A.dt),A.D.length+' đơn hàng'+(A.nChua?' · chưa thu '+money(A.chuaThu)+' ('+A.nChua+' đơn)':''),pctP(A.dt,B?B.dt:null),'<b>Doanh thu</b> = tổng giá trị các đơn hàng theo ngày đơn (đã thanh toán hay chưa đều tính), bỏ đơn đã huỷ, đã trừ hàng trả lại và chiết khấu.')
 +'<div class=cvb>'+bcCard('lp','LỢI NHUẬN GỘP',money(A.gop),'Tỷ suất LN: '+(A.dt?Math.round(A.gop/A.dt*100):0)+'%',pctP(A.gop,B?B.gop:null),'<b>Lợi nhuận gộp = Doanh thu − Giá vốn.</b>')+'</div>'
 +`<div class=c><b>Bảng chi tiết</b>${tb}<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:auto">${bcTr(cols.map(x=>`<span class=mu>${x}</span>`))}${body}${bcTr(tot,1)}</table>${A.noCost?`<div class=er style="margin-top:8px;font-size:13px"><b>Lưu ý:</b> ${A.noCost} đơn từ Sapo chưa có giá vốn ${S.cfg.tlv?'(ước tính '+S.cfg.tlv+'% doanh thu)':'nên lợi nhuận chưa chính xác'}.</div>`:''}</div>`
 +`<details class=c><summary style="cursor:pointer;font-weight:700">Báo cáo lãi lỗ, tình trạng đơn hàng, sổ thu chi...</summary><div style="margin-top:8px">${D.MORE}</div></details>`}
@@ -1016,7 +1031,7 @@ alert('Đã xuất file JSON '+kb(sz)+'\n'+imgMsg(r))}catch(e){alert('Lỗi xu�
 /* ===== NHẬP EXCEL ===== */
 /* Thư viện Excel SheetJS: ưu tiên file trong thư mục app (nếu có) → bản 0.20.3 (đã vá lỗi bảo mật) → bản cũ 0.18.5 dự phòng. Service worker lưu sẵn để dùng offline. */
 const XLS=['./xlsx.full.min.js','https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];let XLSRC='';
-const lx=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{let i=location.protocol=='file:'?1:0;const nx=()=>{if(i>=XLS.length)return no(new Error('Cần có internet để nạp thư viện Excel lần đầu (sau đó dùng được offline).'));
+const lx=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{let i=0;const nx=()=>{if(i>=XLS.length)return no(new Error('Chưa nạp được thư viện Excel: cần có internet, hoặc đặt file xlsx.full.min.js cạnh file app.'));
 const u=XLS[i++],s=document.createElement('script');s.src=u;s.onload=()=>{if(window.XLSX){XLSRC=u;ok()}else nx()};s.onerror=()=>{s.remove();nx()};document.head.appendChild(s)};nx()});
 const xlsInfo=()=>window.XLSX?('SheetJS '+(XLSX.version||'?')+(XLSRC.startsWith('./')?' (trong thư mục app)':XLSRC.includes('0.18.5')?' (bản cũ dự phòng)':'')):'chưa nạp';
 
@@ -1026,7 +1041,7 @@ const xlsInfo=()=>window.XLSX?('SheetJS '+(XLSX.version||'?')+(XLSRC.startsWith(
 function imp(k){if(k!='bk')return impSapo();const i=document.createElement('input');i.type='file';i.accept='.json';
 i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!confirm('Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu này?\nẢnh đang có trong máy được giữ nguyên; chỉ bổ sung ảnh còn thiếu từ file.'))return;
 let im={};if(o.imgp){const P=o.imgp.pool||[];for(const id in o.imgp.map)im[id]=o.imgp.map[id].map(x=>typeof x=='number'?P[x]:x).filter(Boolean)}else if(o.img)im=o.img;
-const isk=o.isk;delete o.img;delete o.imgp;delete o.isk;S=Object.assign(E(),o);mig();const n=await applyImgs(im,isk);nkAdd('Khôi phục từ sao lưu',f.name);save();render();alert('Đã khôi phục dữ liệu'+(n?' và bổ sung ảnh cho '+n+' sản phẩm.':'.'))}catch(e){alert('Lỗi: '+e.message)}};i.click()}
+const isk=o.isk;delete o.img;delete o.imgp;delete o.isk;S=Object.assign(E(),o);mig();const n=await applyImgs(im,isk);nkAdd('Khôi phục từ sao lưu',f.name);save();render();const vs=await saveVerify();alert('Đã khôi phục dữ liệu'+(n?' và bổ sung ảnh cho '+n+' sản phẩm.':'.')+'\n'+vs)}catch(e){alert('Lỗi: '+e.message)}};i.click()}
 
 /* ===== SAO LƯU / KHÔI PHỤC BẰNG EXCEL ===== */
 const JP='§J:';
@@ -1062,7 +1077,7 @@ else if(hd[2]=='loai'){const pt={};(rd('_pool')||[]).slice(1).forEach(r=>{if(r[0
 an.slice(1).forEach(r=>{if(!r[0])return;const v=r[2]=='u'?String(r[3]):(pt[r[3]]?pt[r[3]].join(''):null);if(v){(im[r[0]]=im[r[0]]||[])[r[1]]=v}if(r[4])isk[r[0]]=String(r[4])});for(const id in im)im[id]=im[id].filter(Boolean)}
 else{const t={};an.slice(1).forEach(r=>{if(r[0]!=null&&r[3]!=null){const q=t[r[0]]=t[r[0]]||[];q[r[1]]=(q[r[1]]||[]);q[r[1]][r[2]]=String(r[3])}});for(const id in t)im[id]=t[id].filter(Boolean).map(a=>a.join(''))}
 if(!confirm('Thay toàn bộ dữ liệu hiện tại bằng file sao lưu Excel này?\n'+Object.keys(o).filter(k=>Array.isArray(o[k])).map(k=>k+': '+o[k].length).join(' · ')+'\nẢnh đang có trong máy được giữ nguyên; chỉ bổ sung ảnh còn thiếu ('+Object.keys(im).length+' sản phẩm có ảnh trong file).'))return;
-S=Object.assign(E(),o);mig();const n=await applyImgs(im,isk);nkAdd('Khôi phục từ sao lưu',f.name);save();render();alert('Đã khôi phục dữ liệu'+(n?' và bổ sung ảnh cho '+n+' sản phẩm.':'.'))}catch(e){alert('Lỗi đọc file: '+e.message)}};i.click()}
+S=Object.assign(E(),o);mig();const n=await applyImgs(im,isk);nkAdd('Khôi phục từ sao lưu',f.name);save();render();const vs=await saveVerify();alert('Đã khôi phục dữ liệu'+(n?' và bổ sung ảnh cho '+n+' sản phẩm.':'.')+'\n'+vs)}catch(e){alert('Lỗi đọc file: '+e.message)}};i.click()}
 function xoaAnh(){if(!confirm('XOÁ TOÀN BỘ ẢNH sản phẩm đã lưu trong máy? Không thể hoàn tác. Hãy xuất sao lưu JSON trước.'))return;if(!confirm('Xác nhận lần cuối: xoá hết ảnh?'))return;IM={};ISK={};imgReplace({});idbRun(s=>s.put({},'ISK'),'k').catch(()=>{});render()}
 
 /* ===== NHẬP DỮ LIỆU TỪ SAPO ===== */
@@ -1389,6 +1404,7 @@ function vBm(){const on=pinOn(),m=LS.g('bhLockM',5);return `<details class=c ${b
 <div class=mu style="margin-top:6px">Chế độ ẩn giá vốn che giá vốn, giá nhập, lợi nhuận, giá trị tồn kho để đưa máy cho người khác xem. ${on?'Muốn hiện lại phải nhập mã PIN.':'Nên đặt mã PIN để người khác không tự bấm hiện lại được.'}</div>
 <div class=mu style="margin-top:6px">Lưu ý: mã PIN khoá giao diện app. Dữ liệu vẫn nằm trên máy không mã hoá, nên hãy bật cả mật khẩu / Face ID của điện thoại.</div></div></details>`}
 hcApply();if(pinOn())lockNow();
+idbGet('T:meta').then(m=>{if(m&&!LSV){LSV=m;if(tab=='bc')render()}}).catch(()=>{});
 /* ===== GIAO DIỆN v32: gắn màu theo ý nghĩa nút/nhãn, thu gọn ghi chú dài ===== */
 (function(){
 const BK=[[/^(xoá|xóa|huỷ đơn|hủy đơn|dọn sạch|bỏ khỏi|bỏ$|tắt mã pin|×$)/i,'del'],[/^(sửa|đổi)$/i,'edit'],[/^(xuất kho|thanh toán|nhập kho)/i,'wip'],[/^(hoàn thành|xác nhận đã|lưu|tạo đơn trả)/i,'ok']];

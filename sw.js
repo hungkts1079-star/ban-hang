@@ -1,5 +1,5 @@
 /* Chạy offline: lưu sẵn app vào bộ nhớ máy ở lần mở đầu tiên có mạng */
-const V='bh-v32';
+const V='bh-v35';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 const XLU=['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
