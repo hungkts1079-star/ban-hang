@@ -1,0 +1,30 @@
+DỰ PHÒNG BẰNG GITHUB PAGES (làm 1 lần, mất khoảng 10 phút)
+
+A. Tạo nơi lưu app
+1. Vào github.com, đăng nhập (chưa có thì đăng ký miễn phí).
+2. Bấm dấu + góc phải trên > New repository.
+3. Repository name: ban-hang (hoặc tên bạn thích, viết thường, không dấu).
+4. Chọn Public (gói miễn phí chỉ bật Pages cho kho Public). Bấm Create repository.
+   Kho Public chỉ chứa file app, KHÔNG chứa dữ liệu bán hàng. Tuyệt đối không tải file sao lưu lên đây.
+
+B. Tải app lên
+1. Trong kho vừa tạo bấm "uploading an existing file".
+2. Giải nén ban-hang-github.zip, mở thư mục, chọn TẤT CẢ file bên trong (index.html, sw.js, manifest.webmanifest, 3 ảnh icon) rồi kéo vào khung. Không kéo cả thư mục cha.
+3. Bấm Commit changes.
+
+C. Bật Pages
+1. Settings > Pages.
+2. Source: Deploy from a branch. Branch: main, thư mục / (root). Bấm Save.
+3. Chờ 1-3 phút, tải lại trang sẽ thấy địa chỉ dạng https://TEN-BAN.github.io/ban-hang/
+
+D. Dùng khi Netlify sập
+1. Mở địa chỉ trên bằng Safari (iPhone) hoặc Chrome (máy tính).
+2. iPhone: Chia sẻ > Thêm vào Màn hình chính. Máy tính: biểu tượng cài app trên thanh địa chỉ.
+3. Vào app > Cài đặt/sao lưu > Khôi phục từ JSON (hoặc Excel) bằng file sao lưu mới nhất.
+4. Kiểm tra sản phẩm, đơn hàng, ảnh rồi mới dùng hàng ngày.
+
+E. Lưu ý
+- Địa chỉ mới là app mới, dữ liệu rỗng cho đến khi khôi phục từ file sao lưu.
+- Không dùng song song 2 app cho cùng dữ liệu. Khi đã chuyển, chỉ dùng một nơi.
+- Khi cập nhật bản mới: tải lại file lên kho (Add file > Upload files, ghi đè cùng tên), mở app bấm "Cập nhật ngay".
+- Giữ nguyên app cũ trên máy, không xoá dữ liệu Safari cho tới khi chắc chắn khôi phục xong.
