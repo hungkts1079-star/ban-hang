@@ -87,6 +87,18 @@ body.mfull{padding-bottom:calc(140px + env(safe-area-inset-bottom))}body.mfull n
 #lock{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;align-items:center;justify-content:center;padding:20px}
 #lock .lk{width:100%;max-width:320px;text-align:center}#lock .dots{display:flex;gap:14px;justify-content:center;margin:22px 0 10px}#lock .dots span{width:14px;height:14px;border-radius:50%;border:2px solid var(--mu)}#lock .dots span.on{background:var(--tx);border-color:var(--tx)}
 #lock .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}#lock .kp button{height:66px;border-radius:50%;border:0;background:var(--card);color:var(--tx);font-size:26px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);width:66px;justify-self:center}#lock .kp button:disabled{opacity:.4}#lock .kp .ok2{font-size:17px;background:var(--pr);color:#fff}
+#pgo{position:fixed;inset:0;z-index:9999;background:rgba(10,15,25,.55);display:none;align-items:center;justify-content:center;padding:16px}
+.pgc{background:var(--card);color:var(--tx);border-radius:16px;padding:18px;width:100%;max-width:440px;box-shadow:0 18px 50px rgba(0,0,0,.45);border-top:6px solid var(--ro)}
+.pgc.pgok{border-top-color:var(--rg)}.pgc.pgerr{border-top-color:var(--rr)}
+.pgt{font-size:18px;font-weight:800;display:block;margin-bottom:12px}
+.pgb{height:16px;border-radius:9px;background:var(--sub);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.2);position:relative}
+.pgb i{display:block;height:100%;width:0;border-radius:9px;background:var(--ro);transition:width .25s;position:relative;overflow:hidden}
+.pgb i:after{content:'';position:absolute;inset:0;width:200%;background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 10px,transparent 10px 20px);animation:pgm 1s linear infinite}
+.pgok .pgb i{background:var(--rg)}.pgok .pgb i:after,.pgerr .pgb i:after{animation:none;display:none}.pgerr .pgb i{background:var(--rr)}
+@keyframes pgm{from{transform:translateX(-28px)}to{transform:translateX(0)}}
+.pgr{display:flex;justify-content:space-between;gap:10px;margin:8px 0 6px;font-weight:600}.pgr b{font-size:18px;font-variant-numeric:tabular-nums}
+.pgl{font-size:13px;color:var(--mu);max-height:150px;overflow:auto;line-height:1.55}
+.pgm{margin:10px 0;font-size:14.5px}#pgx .b{width:100%}
 /* ===== GIAO DIỆN v32: khối nổi, chữ đậm, màu theo trạng thái ===== */
 :root{--bg:#e8edf4;--card:#fff;--bd:#d3dbe6;--tx:#111827;--mu:#4b5668;--pr:#0b5fc0;
 --sh1:0 1px 2px rgba(15,23,42,.10),0 6px 16px -8px rgba(15,23,42,.28);--sh2:0 1px 1px rgba(15,23,42,.08);
@@ -227,8 +239,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&(svT||ALLD
 window.addEventListener('beforeunload',e=>{if(svT||ALLD||DIRTY.size||SVB>0){flush();e.preventDefault();e.returnValue='Đang lưu dữ liệu, chờ vài giây rồi hãy đóng.';return e.returnValue}});
 const QS={},qk=id=>tab+'|'+nsub+'|'+dsub+'|'+id;
 const sq=id=>{const e=$('#'+id);if(e)QS[qk(id)]=e.value};
-async function saveVerify(){try{await flush();await (svP||Promise.resolve());const m=await idbGet('T:meta'),sp=await idbGet('T:sp');const n=sp?JSON.parse(sp).length:0;
-if(m&&n===S.sp.length)return '✓ Đã lưu vào máy: '+n+' sản phẩm, '+m.dh+' đơn hàng. Có thể tắt app.';return '⚠ CHƯA lưu được vào máy (đọc lại được '+n+'/'+S.sp.length+' SP). Đừng tắt app, bấm Kiểm tra lưu trữ trong Thống kê.'}catch(e){return '⚠ CHƯA lưu được vào máy: '+e.message}}
+async function saveVerify(){try{await flush();await (svP||Promise.resolve());const m=await idbGet('T:meta'),n=m?m.sp:0;
+if(m&&n===S.sp.length&&m.dh===S.dh.length)return '✓ Đã lưu vào máy: '+n+' sản phẩm, '+m.dh+' đơn hàng. Có thể tắt app.';return '⚠ CHƯA lưu được vào máy (đọc lại được '+n+'/'+S.sp.length+' SP). Đừng tắt app, bấm Kiểm tra lưu trữ trong Thống kê.'}catch(e){return '⚠ CHƯA lưu được vào máy: '+e.message}}
 const isApp=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true}catch(e){return false}};
 const brName=()=>{const u=navigator.userAgent;return /coc_coc|CocCoc/i.test(u)?'Cốc Cốc':/Edg\//.test(u)?'Edge':/Firefox\//.test(u)?'Firefox':/CriOS|Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'khác'};
 const tm=t=>{const d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})};
@@ -238,7 +250,7 @@ try{await flush();await (svP||Promise.resolve());const m=await idbGet('T:meta'),
 try{if(navigator.storage&&navigator.storage.persisted)L.push('Lưu trữ bền vững: '+((await navigator.storage.persisted())?'có':'không (trình duyệt có thể tự xoá khi thiếu dung lượng)'))}catch(e){}
 if(location.protocol=='file:'&&!isApp())L.push('\n⚠ Bạn đang mở file app trực tiếp. Dữ liệu ở đây KHÁC dữ liệu của app. Hãy mở bằng biểu tượng "Bán Hàng" trên Desktop.');
 alert('KIỂM TRA LƯU TRỮ\n\n'+L.join('\n'))}
-const APPV='v35';
+const APPV='v36';
 const LS={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let NEWV=false;
 const bkMark=()=>{LS.s('bhLBK',Date.now());LS.s('bhChg',0)};
@@ -1031,18 +1043,45 @@ alert('Đã xuất file JSON '+kb(sz)+'\n'+imgMsg(r))}catch(e){alert('Lỗi xu�
 /* ===== NHẬP EXCEL ===== */
 /* Thư viện Excel SheetJS: ưu tiên file trong thư mục app (nếu có) → bản 0.20.3 (đã vá lỗi bảo mật) → bản cũ 0.18.5 dự phòng. Service worker lưu sẵn để dùng offline. */
 const XLS=['./xlsx.full.min.js','https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];let XLSRC='';
-const lx=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{let i=0;const nx=()=>{if(i>=XLS.length)return no(new Error('Chưa nạp được thư viện Excel: cần có internet, hoặc đặt file xlsx.full.min.js cạnh file app.'));
-const u=XLS[i++],s=document.createElement('script');s.src=u;s.onload=()=>{if(window.XLSX){XLSRC=u;ok()}else nx()};s.onerror=()=>{s.remove();nx()};document.head.appendChild(s)};nx()});
+let LXP=null;
+const lx=()=>window.XLSX?Promise.resolve():LXP||(LXP=new Promise((ok,no)=>{let i=0;const nx=()=>{if(window.XLSX)return ok();if(i>=XLS.length){LXP=null;return no(new Error('Chưa nạp được thư viện Excel: cần có internet, hoặc đặt file xlsx.full.min.js cạnh file app.'))}
+const u=XLS[i++],s=document.createElement('script');let done=false;const fin=g=>{if(done)return;done=true;clearTimeout(t);if(g&&window.XLSX){XLSRC=u;ok()}else{s.remove();nx()}};
+const t=setTimeout(()=>fin(false),u.startsWith('./')?6000:12000);s.onload=()=>fin(true);s.onerror=()=>fin(false);s.src=u;document.head.appendChild(s)};nx()}));
+const lxIdle=()=>{if(window.XLSX||LXP)return;const f=()=>lx().catch(()=>{});setTimeout(()=>{window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):f()},1200)};
 const xlsInfo=()=>window.XLSX?('SheetJS '+(XLSX.version||'?')+(XLSRC.startsWith('./')?' (trong thư mục app)':XLSRC.includes('0.18.5')?' (bản cũ dự phòng)':'')):'chưa nạp';
 
 
 
 
-function imp(k){if(k!='bk')return impSapo();const i=document.createElement('input');i.type='file';i.accept='.json';
-i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!confirm('Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu này?\nẢnh đang có trong máy được giữ nguyên; chỉ bổ sung ảnh còn thiếu từ file.'))return;
+/* ===== THANH TIẾN ĐỘ KHÔI PHỤC ===== */
+const PRG={t0:0,open(title){this.t0=performance.now();let o=$('#pgo');if(!o){o=document.createElement('div');o.id='pgo';document.body.appendChild(o)}
+o.innerHTML=`<div class=pgc><b class=pgt>${esc(title)}</b><div class=pgb><i id=pgi></i></div><div class=pgr><span id=pgs>Đang bắt đầu...</span><b id=pgp>0%</b></div><div id=pgl class=pgl></div><div id=pgx></div></div>`;o.style.display='flex';this.p=0},
+set(p,txt){p=Math.max(this.p||0,Math.min(100,Math.round(p)));this.p=p;const i=$('#pgi');if(i)i.style.width=p+'%';const e=$('#pgp');if(e)e.textContent=p+'%';if(txt!=null){const t=$('#pgs');if(t)t.textContent=txt}},
+log(t,ok){const l=$('#pgl');if(l)l.insertAdjacentHTML('beforeend',`<div>${ok===false?'✗':'✓'} ${esc(t)}</div>`)},
+sec(){return ((performance.now()-this.t0)/1000).toFixed(1).replace('.',',')+' giây'},
+end(ok,msg){const o=$('#pgo');if(!o)return;o.querySelector('.pgc').classList.add(ok?'pgok':'pgerr');if(ok)this.set(100,'Hoàn tất sau '+this.sec());else{const t=$('#pgs');if(t)t.textContent='Không khôi phục được'}
+$('#pgx').innerHTML=`<div class=pgm>${msg}</div><button class=b data-k=${ok?'ok':'-'} onclick="PRG.close()">Đóng</button>`},
+close(){const o=$('#pgo');if(o)o.style.display='none'}};
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+/* đọc file NGAY khi chọn, có % (iPhone có thể thu hồi file nếu đọc trễ) */
+const readF=(f,asText,onp)=>new Promise((ok,no)=>{const r=new FileReader();r.onprogress=e=>{if(e.lengthComputable&&onp)onp(e.loaded/e.total)};r.onload=()=>ok(r.result);r.onerror=()=>no(r.error||new Error('không đọc được file'));asText?r.readAsText(f):r.readAsArrayBuffer(f)});
+const fErr=e=>{const m=(e&&e.message)||String(e);return /can not be found|could not be found|NotFound|NotReadable/i.test(m+(e&&e.name||''))?'iPhone không đọc được file này (file có thể đang nằm trên iCloud, chưa tải về máy). Mở ứng dụng Tệp, bấm vào file cho tải xong rồi chọn lại. Chi tiết: '+esc(m):esc(m)};
+/* ô chọn file giữ trong trang tới khi xong (Safari cần) */
+function pickF(accept,multi,cb){const i=document.createElement('input');i.type='file';i.accept=accept;if(multi)i.multiple=true;i.style.cssText='position:fixed;left:-9999px;opacity:0';document.body.appendChild(i);
+i.onchange=()=>{const fs=[...i.files];if(!fs.length){i.remove();return}Promise.resolve(cb(fs)).finally(()=>setTimeout(()=>i.remove(),1000))};i.click()}
+async function rsApply(o,im,isk,fname){PRG.set(72,'Đang thay dữ liệu trong app...');await frame();
+S=Object.assign(E(),o);mig();PRG.log('Đã nạp '+S.sp.length+' sản phẩm, '+S.dh.length+' đơn hàng, '+S.kh.length+' khách hàng');
+PRG.set(78,'Đang bổ sung ảnh...');await frame();const n=await applyImgs(im,isk);PRG.log(n?'Bổ sung ảnh cho '+n+' sản phẩm':'Ảnh trong máy đã đủ, không cần bổ sung');
+nkAdd('Khôi phục từ sao lưu',fname);save();PRG.set(86,'Đang lưu vào máy...');await frame();
+const vs=await saveVerify();PRG.set(97,'Đang hiển thị...');render();await frame();
+const ok=vs.startsWith('✓');PRG.log(vs.replace(/^[✓⚠] /,'').replace(' Có thể tắt app.',''),ok);PRG.end(ok,ok?'<b>✓ Đã khôi phục và lưu vào máy.</b> Có thể tắt app.':'<b>'+esc(vs)+'</b>')}
+function imp(k){if(k!='bk')return impSapo();
+pickF('.json',false,async fs=>{const f=fs[0];PRG.open('Khôi phục từ JSON');PRG.log('Đã nhận file: '+f.name+' ('+kb(f.size)+')');PRG.set(1,'Đang đọc file...');
+try{const txt=await readF(f,true,x=>PRG.set(1+x*29,'Đang đọc file... '+Math.round(x*100)+'%'));PRG.log('Đọc xong file');PRG.set(32,'Đang phân tích dữ liệu...');await frame();
+const o=JSON.parse(txt);if(!o||!Array.isArray(o.sp))throw new Error('Đây không phải file sao lưu của app.');PRG.set(55,'Chờ bạn xác nhận...');
+if(!confirm('Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu này?\n'+(o.sp||[]).length+' sản phẩm · '+(o.dh||[]).length+' đơn hàng · '+(o.kh||[]).length+' khách hàng\nẢnh đang có trong máy được giữ nguyên; chỉ bổ sung ảnh còn thiếu từ file.')){PRG.end(false,'Bạn đã huỷ, dữ liệu trong app giữ nguyên.');return}
 let im={};if(o.imgp){const P=o.imgp.pool||[];for(const id in o.imgp.map)im[id]=o.imgp.map[id].map(x=>typeof x=='number'?P[x]:x).filter(Boolean)}else if(o.img)im=o.img;
-const isk=o.isk;delete o.img;delete o.imgp;delete o.isk;S=Object.assign(E(),o);mig();const n=await applyImgs(im,isk);nkAdd('Khôi phục từ sao lưu',f.name);save();render();const vs=await saveVerify();alert('Đã khôi phục dữ liệu'+(n?' và bổ sung ảnh cho '+n+' sản phẩm.':'.')+'\n'+vs)}catch(e){alert('Lỗi: '+e.message)}};i.click()}
-
+const isk=o.isk;delete o.img;delete o.imgp;delete o.isk;await rsApply(o,im,isk,f.name)}catch(e){PRG.log('Lỗi',false);PRG.end(false,'Lỗi: '+fErr(e))}})}
 /* ===== SAO LƯU / KHÔI PHỤC BẰNG EXCEL ===== */
 const JP='§J:';
 async function bkX(){if(bkBusy)return;try{await lx()}catch(e){return alert('Chưa tải được thư viện Excel. Hãy bật mạng và thử lại (chỉ cần một lần).')}
@@ -1063,21 +1102,28 @@ if(big&&!confirm(big+' ô dữ liệu quá dài, sẽ bị cắt bớt trong fil
 setBtn('bkxb','Đang tạo file Excel...');await sleep0();
 const buf=XLSX.write(wb,{bookType:'xlsx',type:'array',compression:true}),sz=await saveBlob([buf],'sao-luu-ban-hang-'+today()+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');if(sz<0)return;bkMark();render();
 alert('Đã xuất file Excel '+kb(sz)+'\n'+(wi?imgMsg(r):'Không kèm ảnh (chỉ giữ link ảnh web)'))}catch(e){alert('Lỗi xuất sao lưu: '+e.message)}finally{bkBusy=false;setBtn('bkxb',T)}}
-function impX(){const i=document.createElement('input');i.type='file';i.accept='.xlsx,.xls';
-i.onchange=async()=>{const f=i.files[0];if(!f)return;try{await lx()}catch(e){return alert('Cần có mạng để nạp thư viện Excel (chỉ một lần).')}
-try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),rd=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}):null;
-const m=rd('_bk');if(!m||m[0][0]!='ban-hang-backup')return alert('Đây không phải file sao lưu của app (thiếu tab _bk). Nếu là file xuất từ Sapo, hãy dùng nút "Chọn file Excel từ Sapo".');
+function impX(){pickF('.xlsx,.xls',false,async fs=>{const f=fs[0];PRG.open('Khôi phục từ Excel');PRG.log('Đã nhận file: '+f.name+' ('+kb(f.size)+')');PRG.set(1,'Đang đọc file...');
+const L=lx().catch(e=>e);/* nạp thư viện song song với đọc file */
+try{const buf=await readF(f,false,x=>PRG.set(1+x*19,'Đang đọc file... '+Math.round(x*100)+'%'));PRG.log('Đọc xong file');
+if(!window.XLSX){PRG.set(21,'Đang nạp thư viện Excel...');const r=await L;if(r instanceof Error||!window.XLSX)throw new Error('Chưa nạp được thư viện Excel. Bật mạng rồi thử lại, hoặc dùng "Khôi phục từ JSON".')}
+PRG.log('Thư viện Excel sẵn sàng ('+xlsInfo()+')');PRG.set(26,'Đang giải nén file Excel...');await frame();
+const wb=XLSX.read(new Uint8Array(buf),{type:'array',dense:true}),rd=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}):null;
+PRG.set(48,'Đang đọc các bảng dữ liệu...');await frame();
+const m=rd('_bk');if(!m||!m[0]||m[0][0]!='ban-hang-backup')throw new Error('Đây không phải file sao lưu của app (thiếu tab _bk). Nếu là file xuất từ Sapo, hãy dùng nút "Chọn file Excel từ Sapo".');
 const un=v=>typeof v=='string'&&v.startsWith(JP)?JSON.parse(v.slice(JP.length)):v;
-const o=E();
-wb.SheetNames.filter(n=>n.startsWith('d_')).forEach(n=>{const a=rd(n),cols=a[0]||[];o[n.slice(2)]=a.slice(1).filter(r=>r.some(x=>x!=null)).map(r=>{const x={};cols.forEach((c,j)=>{if(r[j]!=null)x[c]=un(r[j])});return x})});
+const o=E(),DS=wb.SheetNames.filter(n=>n.startsWith('d_'));let q=0;
+for(const n of DS){const a=rd(n)||[],cols=a[0]||[];o[n.slice(2)]=a.slice(1).filter(r=>r.some(x=>x!=null)).map(r=>{const x={};cols.forEach((c,j)=>{if(r[j]!=null)x[c]=un(r[j])});return x});
+q++;PRG.set(48+q/DS.length*14,'Đang đọc bảng '+q+'/'+DS.length+'...');await sleep0()}
 (rd('_cfg')||[]).slice(1).forEach(r=>{if(r[0])o[r[0]]=un(r[1])});
+PRG.set(63,'Đang đọc ảnh trong file...');await frame();
 const im={},isk={},an=rd('_anh')||[],hd=an[0]||[];
 if(hd[1]=='link'){an.slice(1).forEach(r=>{if(r[0]&&r[1])(im[r[0]]=im[r[0]]||[]).push(String(r[1]))})}
 else if(hd[2]=='loai'){const pt={};(rd('_pool')||[]).slice(1).forEach(r=>{if(r[0]!=null&&r[2]!=null){const q=pt[r[0]]=pt[r[0]]||[];q[r[1]]=String(r[2])}});
 an.slice(1).forEach(r=>{if(!r[0])return;const v=r[2]=='u'?String(r[3]):(pt[r[3]]?pt[r[3]].join(''):null);if(v){(im[r[0]]=im[r[0]]||[])[r[1]]=v}if(r[4])isk[r[0]]=String(r[4])});for(const id in im)im[id]=im[id].filter(Boolean)}
 else{const t={};an.slice(1).forEach(r=>{if(r[0]!=null&&r[3]!=null){const q=t[r[0]]=t[r[0]]||[];q[r[1]]=(q[r[1]]||[]);q[r[1]][r[2]]=String(r[3])}});for(const id in t)im[id]=t[id].filter(Boolean).map(a=>a.join(''))}
-if(!confirm('Thay toàn bộ dữ liệu hiện tại bằng file sao lưu Excel này?\n'+Object.keys(o).filter(k=>Array.isArray(o[k])).map(k=>k+': '+o[k].length).join(' · ')+'\nẢnh đang có trong máy được giữ nguyên; chỉ bổ sung ảnh còn thiếu ('+Object.keys(im).length+' sản phẩm có ảnh trong file).'))return;
-S=Object.assign(E(),o);mig();const n=await applyImgs(im,isk);nkAdd('Khôi phục từ sao lưu',f.name);save();render();const vs=await saveVerify();alert('Đã khôi phục dữ liệu'+(n?' và bổ sung ảnh cho '+n+' sản phẩm.':'.')+'\n'+vs)}catch(e){alert('Lỗi đọc file: '+e.message)}};i.click()}
+PRG.log('Nội dung file: '+(o.sp||[]).length+' SP, '+(o.dh||[]).length+' đơn, '+Object.keys(im).length+' SP có ảnh trong file');PRG.set(68,'Chờ bạn xác nhận...');
+if(!confirm('Thay toàn bộ dữ liệu hiện tại bằng file sao lưu Excel này?\n'+(o.sp||[]).length+' sản phẩm · '+(o.dh||[]).length+' đơn hàng · '+(o.kh||[]).length+' khách hàng · '+(o.nh||[]).length+' đơn nhập\nẢnh đang có trong máy được giữ nguyên; chỉ bổ sung ảnh còn thiếu ('+Object.keys(im).length+' sản phẩm có ảnh trong file).')){PRG.end(false,'Bạn đã huỷ, dữ liệu trong app giữ nguyên.');return}
+await rsApply(o,im,isk,f.name)}catch(e){PRG.log('Lỗi',false);PRG.end(false,'Lỗi: '+fErr(e))}})}
 function xoaAnh(){if(!confirm('XOÁ TOÀN BỘ ẢNH sản phẩm đã lưu trong máy? Không thể hoàn tác. Hãy xuất sao lưu JSON trước.'))return;if(!confirm('Xác nhận lần cuối: xoá hết ảnh?'))return;IM={};ISK={};imgReplace({});idbRun(s=>s.put({},'ISK'),'k').catch(()=>{});render()}
 
 /* ===== NHẬP DỮ LIỆU TỪ SAPO ===== */
@@ -1097,11 +1143,10 @@ const KEY={sp:'Mã SKU*',nh:'Mã đơn nhập hàng',dh:'Mã ĐH',tra:'Mã đơn
 const cnt=j=>j.t=='ton'?j.A.slice(j.i+2).filter(r=>/^\d+$/.test(tx(r[1]))).length:j.rows.filter(r=>tx(r[KEY[j.t]])!=='').length;
 /* file Sapo khai báo sai vùng dữ liệu (dimension) nên tính lại từ các ô thực tế */
 function fixRef(ws){let r=0,c=0;for(const k in ws){if(k[0]=='!')continue;const a=XLSX.utils.decode_cell(k);if(a.r>r)r=a.r;if(a.c>c)c=a.c}ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r,c}})}
-function impSapo(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.xlsx,.xls';
-i.onchange=async()=>{const fs=[...i.files];if(!fs.length)return;
-try{await lx();JB=[];const bad=[];
-for(const f of fs){const wb=XLSX.read(await f.arrayBuffer()),ws=wb.Sheets[wb.SheetNames[0]];fixRef(ws);const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),j=prep(f.name,A);j?JB.push(j):bad.push(f.name)}
-JB.sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t));showJobs(bad)}catch(e){alert('Lỗi: '+e.message)}};i.click()}
+function impSapo(){pickF('.xlsx,.xls',true,async fs=>{
+try{const L=lx().catch(e=>e),bufs=await Promise.all(fs.map(f=>readF(f,false)));const r=await L;if(r instanceof Error||!window.XLSX)throw new Error('Chưa nạp được thư viện Excel. Bật mạng rồi thử lại.');JB=[];const bad=[];
+for(let k=0;k<fs.length;k++){const f=fs[k],wb=XLSX.read(new Uint8Array(bufs[k]),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];fixRef(ws);const A=XLSX.utils.sheet_to_json(ws,{header:1,defval:''}),j=prep(f.name,A);j?JB.push(j):bad.push(f.name)}
+JB.sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t));showJobs(bad)}catch(e){alert('Lỗi: '+e.message.replace(/<[^>]+>/g,''))}})}
 function showJobs(bad){const hasSp=JB.some(j=>j.t=='sp'),w=[];
 if(JB.some(j=>j.t=='nh'||j.t=='dh')&&!hasSp&&!S.sp.length)w.push('Chưa có danh sách sản phẩm: đơn nhập sẽ không liên kết được mã SKU. Nên chọn thêm file Danh sách sản phẩm.');
 if(JB.some(j=>j.t=='dh')&&S.dh.some(d=>!d.ls))w.push('App đang có đơn hàng tạo thủ công hoặc dữ liệu demo. Đơn trùng mã sẽ được giữ nguyên, không bị ghi đè. Nên xoá dữ liệu demo trước khi nhập dữ liệu thật.');
@@ -1405,6 +1450,7 @@ function vBm(){const on=pinOn(),m=LS.g('bhLockM',5);return `<details class=c ${b
 <div class=mu style="margin-top:6px">Lưu ý: mã PIN khoá giao diện app. Dữ liệu vẫn nằm trên máy không mã hoá, nên hãy bật cả mật khẩu / Face ID của điện thoại.</div></div></details>`}
 hcApply();if(pinOn())lockNow();
 idbGet('T:meta').then(m=>{if(m&&!LSV){LSV=m;if(tab=='bc')render()}}).catch(()=>{});
+(()=>{const g=window.go;if(typeof g=='function')window.go=function(t,...a){const r=g.call(this,t,...a);if(t=='bc')lxIdle();return r}})();
 /* ===== GIAO DIỆN v32: gắn màu theo ý nghĩa nút/nhãn, thu gọn ghi chú dài ===== */
 (function(){
 const BK=[[/^(xoá|xóa|huỷ đơn|hủy đơn|dọn sạch|bỏ khỏi|bỏ$|tắt mã pin|×$)/i,'del'],[/^(sửa|đổi)$/i,'edit'],[/^(xuất kho|thanh toán|nhập kho)/i,'wip'],[/^(hoàn thành|xác nhận đã|lưu|tạo đơn trả)/i,'ok']];

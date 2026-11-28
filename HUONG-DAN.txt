@@ -9,7 +9,7 @@ A. Tạo nơi lưu app
 
 B. Tải app lên
 1. Trong kho vừa tạo bấm "uploading an existing file".
-2. Giải nén ban-hang-github.zip, mở thư mục, chọn TẤT CẢ file bên trong (index.html, sw.js, manifest.webmanifest, 3 ảnh icon) rồi kéo vào khung. Không kéo cả thư mục cha.
+2. Giải nén ban-hang-github.zip, mở thư mục, chọn TẤT CẢ file bên trong (index.html, sw.js, manifest.webmanifest, xlsx.full.min.js, 3 ảnh icon) rồi kéo vào khung. Không kéo cả thư mục cha.
 3. Bấm Commit changes.
 
 C. Bật Pages

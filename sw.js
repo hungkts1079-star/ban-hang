@@ -1,10 +1,9 @@
 /* Chạy offline: lưu sẵn app vào bộ nhớ máy ở lần mở đầu tiên có mạng */
-const V='bh-v35';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+const V='bh-v36';
+const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./xlsx.full.min.js'];  /* thư viện Excel đóng gói kèm app: khôi phục/xuất Excel không cần mạng */
 const XLU=['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
   const c=await caches.open(V);await c.addAll(CORE);
-  try{const r=await fetch('./xlsx.full.min.js',{cache:'no-cache'});if(r.ok)await c.put('./xlsx.full.min.js',r)}catch(x){}   /* thư viện Excel đặt trong thư mục app (không bắt buộc) */
   try{await c.put(XLU[0],await fetch(XLU[0],{mode:'no-cors'}))}catch(x){}   /* thư viện Excel 0.20.3 từ CDN, lưu sẵn để dùng offline */
   self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
