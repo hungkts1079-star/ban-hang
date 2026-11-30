@@ -250,7 +250,7 @@ try{await flush();await (svP||Promise.resolve());const m=await idbGet('T:meta'),
 try{if(navigator.storage&&navigator.storage.persisted)L.push('Lưu trữ bền vững: '+((await navigator.storage.persisted())?'có':'không (trình duyệt có thể tự xoá khi thiếu dung lượng)'))}catch(e){}
 if(location.protocol=='file:'&&!isApp())L.push('\n⚠ Bạn đang mở file app trực tiếp. Dữ liệu ở đây KHÁC dữ liệu của app. Hãy mở bằng biểu tượng "Bán Hàng" trên Desktop.');
 alert('KIỂM TRA LƯU TRỮ\n\n'+L.join('\n'))}
-const APPV='v36';
+const APPV='v37';
 const LS={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let NEWV=false;
 const bkMark=()=>{LS.s('bhLBK',Date.now());LS.s('bhChg',0)};
@@ -824,10 +824,10 @@ ${pt=='tuy'?`<div class=r style="margin-top:8px;flex-wrap:nowrap;gap:8px"><input
 function fin(fr,to){const inR=x=>x.ngay>=fr&&x.ngay<=to;
 const Dh=S.dh.filter(d=>d.tt!='huy'),D=Dh.filter(inR),daThu=D.filter(d=>d.tt=='ht').reduce((a,d)=>a+ptra(d),0);
 const ban=sum(D,'tong'),ck=D.reduce((a,d)=>a+(d.ck||0),0),tl=(S.cfg&&S.cfg.tlv||0)/100,von0=D.reduce((a,d)=>a+(d.von!=null?d.von:Math.round(ptra(d)*tl)),0),noCost=D.filter(d=>d.von==null).length;
-const R=[];Dh.forEach(d=>(d.tra||[]).forEach(r=>{{const g=r.ngayNhan||r.ngay;if(rNhan(r)&&g>=fr&&g<=to)R.push(r)}}));
+const R=[],RD=[];Dh.forEach(d=>(d.tra||[]).forEach(r=>{{const g=r.ngayNhan||r.ngay;if(rNhan(r)&&g>=fr&&g<=to){R.push(r);RD.push({ma:d.ma,kh:d.khTen||'Khách lẻ',ngayDon:d.ngay,ngayNhan:g,gt:r.giaTri||0,id:d.id})}}}));
 const tra=sum(R,'giaTri'),von=von0-R.reduce((a,r)=>a+(r.von!=null?r.von:Math.round(r.giaTri*tl)),0),thu=S.cp.filter(c=>c.loai=='thu'&&inR(c)),chi=S.cp.filter(c=>c.loai!='thu'&&inR(c));
 const thuc=ban-tra,dt=thuc-ck,tn=sum(thu,'sotien'),cp=sum(chi,'sotien');
-return{D,ban,ck,tra,thuc,von,dt,tn,cp,gop:dt-von,ln:dt+tn-von-cp,nTra:R.length,noCost,daThu,chuaThu:Math.max(0,D.reduce((a,d)=>a+ptra(d),0)-daThu),nChua:D.filter(d=>d.tt!='ht').length}}
+return{D,ban,ck,tra,thuc,von,dt,tn,cp,gop:dt-von,ln:dt+tn-von-cp,nTra:R.length,RD,giaDon:D.reduce((a,d)=>a+ptra(d),0),noCost,daThu,chuaThu:Math.max(0,D.reduce((a,d)=>a+ptra(d),0)-daThu),nChua:D.filter(d=>d.tt!='ht').length}}
 function bcData(){const[fr,to]=rng(),inR=x=>x.ngay>=fr&&x.ngay<=to;
 const A=fin(fr,to),pr=prevRng(),B=pr?fin(pr[0],pr[1]):null;
 const W=S.dh.filter(d=>d.tt=='xuat'&&inR(d)),H=S.dh.filter(d=>d.tt=='huy'&&inR(d)),N=S.nh.filter(inR),C=S.cp.filter(inR),RN=S.nh.flatMap(d=>d.tra||[]),rIn=RN.filter(r=>r.tr&&(r.ngayTra||r.ngay)>=fr&&(r.ngayTra||r.ngay)<=to),rPe=RN.filter(r=>!r.hoan&&r.ngay>=fr&&r.ngay<=to);
@@ -915,7 +915,7 @@ const asc=[...BD].reverse();let body='',gr=[];
 const flush=()=>{if(!gr.length)return;const a=gr[gr.length-1].s,z=gr[0].s;body+=`<tr><td colspan="${cols.length}" style="padding:2px 4px;text-align:center;font-size:12px;color:var(--mu);opacity:.85">· ${gr.length>1?a+' – '+z+' · '+gr.length+' '+unit+' không có đơn':a+' · không có đơn'} ·</td></tr>`;gr=[]};
 asc.forEach(b=>{if(emp(b))gr.push(b);else{flush();body+=bcTr(line(b))}});flush();
 const tb=`<div class=cvb style="display:flex;background:var(--bg);border-radius:10px;padding:3px;margin:8px 0 4px">${[['dt','Doanh thu'],['lp','Lợi nhuận']].map(t=>`<button onclick="bcDt='${t[0]}';render()" style="flex:1;border:0;border-radius:8px;padding:8px 4px;font-size:14px;font-weight:700;cursor:pointer;background:${bcDt==t[0]?'var(--pr)':'transparent'};color:${bcDt==t[0]?'#fff':'var(--mu)'}">${t[1]}</button>`).join('')}</div>`;
-return bcCard('rev','DOANH THU',money(A.dt),A.D.length+' đơn hàng'+(A.nChua?' · chưa thu '+money(A.chuaThu)+' ('+A.nChua+' đơn)':''),pctP(A.dt,B?B.dt:null),'<b>Doanh thu</b> = tổng giá trị các đơn hàng theo ngày đơn (đã thanh toán hay chưa đều tính), bỏ đơn đã huỷ, đã trừ hàng trả lại và chiết khấu.')
+return bcCard('rev','DOANH THU',money(A.dt),A.D.length+' đơn hàng'+(A.nChua?' · chưa thu '+money(A.chuaThu)+' ('+A.nChua+' đơn)':''),pctP(A.dt,B?B.dt:null),(A.tra?`<div class="c" style="margin:0 0 8px;border-left:5px solid var(--rp)"><div class=r><span>Giá trị ${A.D.length} đơn trong kỳ</span><b>${money(A.giaDon)}</b></div><div class=r><span>− Hàng trả lại nhận trong kỳ (${A.nTra} lượt)</span><b style="color:var(--rpt)">− ${money(A.tra)}</b></div>${A.RD.map(r=>`<div class=mu style="padding-left:10px;cursor:pointer" onclick="vDhx('${r.id}')">↳ ${esc(r.ma)} · ${esc(r.kh)} · đơn ngày ${r.ngayDon.split('-').reverse().join('/')} · nhận trả ${r.ngayNhan.split('-').reverse().join('/')}: − ${money(r.gt)}</div>`).join('')}<div class=r style="border-top:1px solid var(--bd);margin-top:4px;padding-top:4px"><b>= Doanh thu</b><b>${money(A.dt)}</b></div></div>`:'')+'<b>Doanh thu</b> = tổng giá trị các đơn hàng theo ngày đơn (đã thanh toán hay chưa đều tính), bỏ đơn đã huỷ, đã trừ chiết khấu và trừ hàng trả lại theo <b>ngày nhận hàng trả</b>.')
 +'<div class=cvb>'+bcCard('lp','LỢI NHUẬN GỘP',money(A.gop),'Tỷ suất LN: '+(A.dt?Math.round(A.gop/A.dt*100):0)+'%',pctP(A.gop,B?B.gop:null),'<b>Lợi nhuận gộp = Doanh thu − Giá vốn.</b>')+'</div>'
 +`<div class=c><b>Bảng chi tiết</b>${tb}<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:auto">${bcTr(cols.map(x=>`<span class=mu>${x}</span>`))}${body}${bcTr(tot,1)}</table>${A.noCost?`<div class=er style="margin-top:8px;font-size:13px"><b>Lưu ý:</b> ${A.noCost} đơn từ Sapo chưa có giá vốn ${S.cfg.tlv?'(ước tính '+S.cfg.tlv+'% doanh thu)':'nên lợi nhuận chưa chính xác'}.</div>`:''}</div>`
 +`<details class=c><summary style="cursor:pointer;font-weight:700">Báo cáo lãi lỗ, tình trạng đơn hàng, sổ thu chi...</summary><div style="margin-top:8px">${D.MORE}</div></details>`}
