@@ -250,7 +250,7 @@ try{await flush();await (svP||Promise.resolve());const m=await idbGet('T:meta'),
 try{if(navigator.storage&&navigator.storage.persisted)L.push('Lưu trữ bền vững: '+((await navigator.storage.persisted())?'có':'không (trình duyệt có thể tự xoá khi thiếu dung lượng)'))}catch(e){}
 if(location.protocol=='file:'&&!isApp())L.push('\n⚠ Bạn đang mở file app trực tiếp. Dữ liệu ở đây KHÁC dữ liệu của app. Hãy mở bằng biểu tượng "Bán Hàng" trên Desktop.');
 alert('KIỂM TRA LƯU TRỮ\n\n'+L.join('\n'))}
-const APPV='v37';
+const APPV='v38';
 const LS={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let NEWV=false;
 const bkMark=()=>{LS.s('bhLBK',Date.now());LS.s('bhChg',0)};
@@ -342,7 +342,7 @@ if(bad.length)alert('Không đọc được ảnh: '+bad.join(', ')+'. Hãy ch�
 function vSp(){const tv=S.sp.reduce((a,p)=>a+p.ton*p.von,0);
 return `<div class=c><div class=r><b>Danh sách sản phẩm (${S.sp.length})</b><span><button class=b onclick="fSp()">+ Thêm</button> <button class="b g" onclick="imp('sp')">Nhập Excel</button> <button class="b g" onclick="bct='kho';go('bc')">Kiểm kê</button> ${hcBtn()}</span></div>
 <div class=mu>Giá trị tồn kho (theo giá vốn): <span class=cv>${money(tv)} đ</span></div>
-${S.sp.length?'':'<div class=mu style="margin-top:6px">Chưa có hàng. Bấm "Nhập Excel" và chọn file danh sách sản phẩm (mẫu Sapo).</div>'}
+${S.sp.length?'':'<div class=mu style="margin-top:6px">Chưa có hàng. Bấm "Nhập Excel" và chọn file danh sách sản phẩm (theo mẫu).</div>'}
 </div><div class=sqb><div class=sqw><input id=q placeholder="Gõ vài từ khoá: tên, mã, dòng xe..." oninput="lSp()" autocomplete=off><button class=sqx type=button aria-label="Xoá nội dung tìm kiếm" onclick="sqClr('q',lSp)">×</button></div></div><div id=l></div>`}
 /* ===== PHÂN TRANG: mỗi trang 60 dòng ===== */
 const PS=60,PG={},PGS={};
@@ -461,14 +461,14 @@ $('#tl').innerHTML=(pgSlice('tra',a,k+'|'+tsf).map(({d,r})=>`<div class=c onclic
 function fTraNew(){mod(`<h3>Tạo đơn trả hàng</h3><label>Tìm đơn hàng (mã đơn hoặc tên khách). Chỉ đơn đang thực hiện hoặc đã hoàn thành.</label><input id=to oninput="sTo()"><div id=tor></div>
 <div class=r style="margin-top:12px"><span></span><button class="b g" onclick=cl()>Đóng</button></div>`)}
 function sTo(){const k=nk($('#to').value);
-$('#tor').innerHTML=k.length<2?'':(S.dh.filter(d=>(d.tt=='xuat'||d.tt=='ht')&&d.items.length&&nk(d.ma+' '+(d.khTen||'')).includes(k)).slice(0,8).map(d=>`<div class=r style="padding:4px 0"><span class=mu>${esc(d.ma)} · ${esc(d.khTen||'Khách lẻ')} · ${d.ngay} · ${money(ptra(d))} đ</span><button class=b onclick="fTra('${d.id}')">Chọn</button></div>`).join('')||'<div class=mu>Không tìm thấy đơn phù hợp. Đơn nhập từ Sapo không có chi tiết hàng nên không tạo được phiếu trả.</div>')}
+$('#tor').innerHTML=k.length<2?'':(S.dh.filter(d=>(d.tt=='xuat'||d.tt=='ht')&&d.items.length&&nk(d.ma+' '+(d.khTen||'')).includes(k)).slice(0,8).map(d=>`<div class=r style="padding:4px 0"><span class=mu>${esc(d.ma)} · ${esc(d.khTen||'Khách lẻ')} · ${d.ngay} · ${money(ptra(d))} đ</span><button class=b onclick="fTra('${d.id}')">Chọn</button></div>`).join('')||'<div class=mu>Không tìm thấy đơn phù hợp. Đơn nhập từ file mẫu không có chi tiết hàng nên không tạo được phiếu trả.</div>')}
 function vTraX(oid,ma){const d=S.dh.find(x=>x.id==oid),r=(d.tra||[]).find(x=>x.ma==ma);
 mod(`<h3>${esc(r.ma)}</h3><div>Đơn hàng gốc: <b>${esc(d.ma)}</b> (${esc(TT[d.tt])})</div><div>${esc(d.khTen||'Khách lẻ')} ${esc(d.khSdt||'')}</div>
 ${r.items.map(l=>`<div class=r style="padding:3px 0"><span>${esc(l.ten)}${l.sl?' × '+l.sl:''}</span><span>${l.sl?money(l.sl*l.gia):''}</span></div>`).join('')}
 <hr><div class=r><b>Giá trị hàng trả</b><b>${money(r.giaTri)} đ</b></div>
 <div style="margin:4px 0">Hàng trả: ${chip(rNhan(r)?'Đã nhận hàng trả':'Chưa nhận hàng trả',rNhan(r)?'g':'o')}${rNhan(r)&&r.ngayNhan?' <span class=mu>'+r.ngayNhan+'</span>':''}</div>
 <div style="margin:4px 0">Hoàn tiền: ${chip(rHoan(r)?'Đã hoàn tiền':'Chưa hoàn tiền',rHoan(r)?'g':'o')}${rHoan(r)&&r.ngayHoan?' <span class=mu>'+r.ngayHoan+'</span>':''}</div>
-<div class=mu>Ngày tạo phiếu: ${r.ngay||''}${r.ls?' · từ Sapo':''}</div>
+<div class=mu>Ngày tạo phiếu: ${r.ngay||''}${r.ls?' · từ file mẫu':''}</div>
 <div style="margin-top:12px">${!rNhan(r)?`<button class=b onclick="nhanTra('${oid}','${esc(ma)}')">Xác nhận đã nhận hàng trả</button> `:''}${!rHoan(r)?`<button class=b onclick="hoanTra('${oid}','${esc(ma)}')">Xác nhận đã hoàn tiền</button>`:''}</div>
 <div class=r style="margin-top:12px">${!rNhan(r)?`<button class="b d" onclick="xoaTra('${oid}','${esc(ma)}')">Xoá phiếu trả</button>`:'<span></span>'}<button class="b g" onclick=cl()>Đóng</button></div>`)}
 const gTra=(oid,ma)=>{const d=S.dh.find(x=>x.id==oid);return[d,(d.tra||[]).find(x=>x.ma==ma)]};
@@ -497,7 +497,7 @@ if(!(multi&&info))a=a.sort((x,y)=>y.ngay.localeCompare(x.ngay)||y.t-x.t);
 const v=pgSlice('dh',a,dqv+'|'+dsf);dvis=v.map(d=>d.id);
 $('#dl').innerHTML=info+(v.map(d=>`<div class="c s-${d.tt}" style="display:flex;gap:10px;align-items:flex-start"><input type=checkbox style="width:22px;height:22px;margin-top:2px;flex:none" ${dsel.has(d.id)?'checked':''} onchange="tDs('${d.id}',this.checked)">
 <div style="flex:1;min-width:0;cursor:pointer" onclick="vDhx('${d.id}')"><div class=r><b>${esc(d.ma)} · ${esc(d.khTen||'Khách lẻ')}</b><b>${money(ptra(d))} đ</b></div>
-<div class=mu>${d.ngay} · ${d.items.length} mặt hàng · ${chip(TT[d.tt],SC[d.tt])}${d.ls?' · Sapo':''}${trSt(d)?' · <span class=er>'+trSt(d)+'</span>':''}</div></div></div>`).join('')||'<div class=mu>Không có đơn hàng.</div>')+pgBar('dh',a.length);dbar()}
+<div class=mu>${d.ngay} · ${d.items.length} mặt hàng · ${chip(TT[d.tt],SC[d.tt])}${d.ls?' · file mẫu':''}${trSt(d)?' · <span class=er>'+trSt(d)+'</span>':''}</div></div></div>`).join('')||'<div class=mu>Không có đơn hàng.</div>')+pgBar('dh',a.length);dbar()}
 function dbar(){const n=dsel.size,vis=dvis.filter(i=>dsel.has(i)).length;
 const tg=[...dsel].map(id=>S.dh.find(x=>x.id==id)).filter(Boolean).reduce((a,d)=>a+ptra(d),0);
 $('#dbar').innerHTML=`<span class=mu>Đã chọn <b>${n}</b> đơn${n>vis?' ('+vis+' đang hiển thị)':''}${n?' · Tổng giá trị: <b style="color:var(--tx);font-size:15px">'+money(tg)+' đ</b>':''}</span><span><button class="b g" onclick="dAll()">Chọn tất cả</button> <button class="b g" onclick="dNone()">Bỏ chọn</button>${n?' <button class=b onclick="fBulk()">Chuyển trạng thái</button>':''}</span>`}
@@ -618,10 +618,10 @@ const tv=(d.tra||[]).reduce((a,r)=>a+r.giaTri,0),tvon=(d.tra||[]).reduce((a,r)=>
 const bt={tao:`<button class=b onclick="xDh('${id}')">Xuất kho</button>`,xuat:`<button class=b onclick="tDh('${id}')">Thanh toán</button>`}[d.tt]||'';
 mod(`<h3>${esc(d.ma)} · ${d.ngay}</h3><div>${esc(d.khTen||'Khách lẻ')} ${esc(d.khSdt||'')}</div><div>${chip(TT[d.tt],SC[d.tt])}${tr?' <span class=er>'+tr+'</span>':''}</div>
 ${d.items.map(l=>`<div class=r style="padding:4px 0;flex-wrap:wrap"><span>${esc(l.ten)} × ${l.sl}${retQ(d,l.id)?' <span class=er>(trả '+retQ(d,l.id)+')</span>':''}${d.tt=='tao'&&l.sl>tonOf(l)?' <span class=er>(vượt tồn: còn '+tonOf(l)+')</span>':''}</span><span>${money(l.sl*l.gia)}</span>${l.gc?`<div class="nbox" style="width:100%;margin-top:3px">${esc(l.gc)}</div>`:''}</div>`).join('')}
-${d.ls?`<div class=mu>Đơn nhập từ Sapo · ${d.sl||0} sản phẩm · không có chi tiết từng mặt hàng · khách đã trả ${money(d.daTra)} đ</div>`:''}
+${d.ls?`<div class=mu>Đơn nhập từ file mẫu · ${d.sl||0} sản phẩm · không có chi tiết từng mặt hàng · khách đã trả ${money(d.daTra)} đ</div>`:''}
 <hr><div class=r><span>Tiền hàng</span><span>${money(d.tong)} đ</span></div>${d.ck?`<div class=r><span>Chiết khấu đơn hàng</span><span>− ${money(d.ck)} đ</span></div>`:''}
 <div class=r><b>Khách phải trả</b><b>${money(ptra(d))} đ</b></div>
-<div class=cvb>${d.von==null?'<div class=mu>Giá vốn: chưa có dữ liệu (đơn nhập từ Sapo)</div>':ct?`<div class=mu>Giá vốn ${money(d.von-tvon)} · Lãi gộp ${money(ptra(d)-tv-(d.von-tvon))}${tv?' (đã trừ hàng trả)':''}</div>`:'<div class=mu>Giá vốn được chốt khi xuất kho.</div>'}</div>
+<div class=cvb>${d.von==null?'<div class=mu>Giá vốn: chưa có dữ liệu (đơn nhập từ file mẫu)</div>':ct?`<div class=mu>Giá vốn ${money(d.von-tvon)} · Lãi gộp ${money(ptra(d)-tv-(d.von-tvon))}${tv?' (đã trừ hàng trả)':''}</div>`:'<div class=mu>Giá vốn được chốt khi xuất kho.</div>'}</div>
 ${d.ngayXuat?`<div class=mu>Xuất kho: ${d.ngayXuat}</div>`:''}${d.ngayTT&&d.tt=='ht'?`<div class=mu>Thanh toán: ${d.ngayTT}${d.pttt?' · '+esc(d.pttt):''}</div>`:''}${d.gc?`<div class="mu pw">Ghi chú: ${esc(d.gc)}</div>`:''}
 ${(d.tra||[]).map(r=>`<div class=mu>${esc(r.ma)} · ${r.ngay}: ${r.items.map(l=>esc(l.ten)+(l.sl?' ×'+l.sl:'')).join(', ')} (${money(r.giaTri)} đ) · ${chip(rNhan(r)?'Đã nhận hàng trả':'Chưa nhận hàng trả',rNhan(r)?'g':'o')} ${chip(rHoan(r)?'Đã hoàn tiền':'Chưa hoàn tiền',rHoan(r)?'g':'o')}</div>`).join('')}
 ${bt||conTra?`<div style="margin-top:12px">${bt}${conTra?`<button class=b onclick="fTra('${id}')">Trả hàng</button>`:''}</div>`:''}
@@ -747,12 +747,12 @@ function tNs(id,c){c?nsel.add(id):nsel.delete(id);nbar()}
 function nAll(){nvis.forEach(i=>nsel.add(i));lNh()}
 function nNone(){nsel.clear();lNh()}
 function nDel(){const L=S.nh.filter(d=>nsel.has(d.id));if(!L.length)return;
-if(!cf2('Xoá '+L.length+' đơn nhập đã chọn (tổng '+money(L.reduce((a,d)=>a+d.tong,0))+' đ)?\nĐơn tạo trong app sẽ được trừ lại số lượng khỏi kho; đơn nhập từ Sapo không làm thay đổi tồn kho.\nKhông thể hoàn tác.',L.length+' đơn nhập đã chọn'))return;
+if(!cf2('Xoá '+L.length+' đơn nhập đã chọn (tổng '+money(L.reduce((a,d)=>a+d.tong,0))+' đ)?\nĐơn tạo trong app sẽ được trừ lại số lượng khỏi kho; đơn nhập từ file mẫu không làm thay đổi tồn kho.\nKhông thể hoàn tác.',L.length+' đơn nhập đã chọn'))return;
 L.forEach(delNh);nsel.clear();save();render()}
 function vNhx(id){const d=S.nh.find(x=>x.id==id),T=d.tra||[];
 mod(`<h3>${esc(d.ma||'Đơn nhập')} · ${d.ngay}</h3><div>${esc(d.nccTen)}</div>${nTrSt(d)?`<div class=er>${nTrSt(d)}</div>`:''}
 ${d.items.map((l,k)=>{const q=trQ(d,k);return `<div style="padding:4px 0"><div class=r><span>${esc(l.ten)} × ${l.sl}${q?' <span class=er>(trả '+q+')</span>':''}</span><span>${money(l.sl*l.gia)}</span></div><div class=mu>${esc(l.sku)} · giá nhập <span class=cv>${money(l.gia)}</span> · giá bán ${money(l.ban)}</div></div>`}).join('')}
-<hr><div class=r><b>Tổng</b><b>${money(d.tong)} đ</b></div>${d.cp?`<div class=mu>Chi phí: ${money(d.cp)} đ</div>`:''}${d.ls?'<div class=mu>Đơn nhập từ Sapo (lịch sử), không làm thay đổi tồn kho khi nhập.</div>':''}${d.gc?`<div class=mu>Ghi chú: ${esc(d.gc)}</div>`:''}
+<hr><div class=r><b>Tổng</b><b>${money(d.tong)} đ</b></div>${d.cp?`<div class=mu>Chi phí: ${money(d.cp)} đ</div>`:''}${d.ls?'<div class=mu>Đơn nhập từ file mẫu (lịch sử), không làm thay đổi tồn kho khi nhập.</div>':''}${d.gc?`<div class=mu>Ghi chú: ${esc(d.gc)}</div>`:''}
 <div class=c style="margin-top:10px"><b>Trả hàng nhà cung cấp${T.length?' ('+T.length+' phiếu · '+money(sum(T,'giaTri'))+' đ)':''}</b>
 ${T.map(r=>`<div style="padding:6px 0;border-top:1px solid var(--bd)"><div class=r><b>${esc(r.ma)}</b><b>${money(r.giaTri)} đ</b></div><div class=mu>${r.ngay}: ${r.items.map(l=>esc(l.ten)+' ×'+l.sl).join(', ')}</div>
 <div class=r style="justify-content:flex-start;gap:14px">${chip(r.tr?'Đã trả hàng'+(r.ngayTra?' '+r.ngayTra:''):'Chưa trả hàng',r.tr?'g':'o')}${chip(r.hoan?'Đã hoàn tiền'+(r.ngayHoan?' '+r.ngayHoan:''):'Chưa hoàn tiền',r.hoan?'g':'o')}</div>
@@ -849,7 +849,7 @@ const MORE=`${ipBox}
 ${row('I. Doanh thu bán hàng','dt',0,1)}${row('1. Tiền hàng thực bán','thuc',1)}${row('a. Tiền hàng bán ra','ban',2)}${row('b. Tiền hàng trả lại','tra',2)}${row('2. Chiết khấu','ck',1)}
 ${row('II. Chi phí bán hàng (giá vốn)','von',0,1)}${row('III. Thu nhập khác (phiếu thu)','tn',0,1)}${row('IV. Chi phí khác (phiếu chi)','cp',0,1)}
 ${row('Lợi nhuận (I + III − II − IV)','ln',0,1)}${row('Lợi nhuận gộp (I − II)','gop',0)}</table></div>
-${A.noCost?`<div class=er style="margin-top:8px"><b>Lưu ý:</b> ${A.noCost} đơn nhập từ Sapo chưa có giá vốn ${S.cfg.tlv?'(đang ước tính '+S.cfg.tlv+'% doanh thu)':'nên lợi nhuận gộp của kỳ này chưa chính xác'}.</div>`:''}</div>
+${A.noCost?`<div class=er style="margin-top:8px"><b>Lưu ý:</b> ${A.noCost} đơn nhập từ file mẫu chưa có giá vốn ${S.cfg.tlv?'(đang ước tính '+S.cfg.tlv+'% doanh thu)':'nên lợi nhuận gộp của kỳ này chưa chính xác'}.</div>`:''}</div>
 <div class=k><div class=c><div class=mu>Đơn hoàn thành</div><b>${A.D.length}</b></div><div class=c><div class=mu>Chờ thanh toán (${W.length} đơn)</div><b>${money(sum(W,'tong'))}</b></div>
 <div class=c><div class=mu>Đơn đã huỷ</div><b>${H.length}</b></div><div class=c><div class=mu>Lần trả hàng</div><b>${A.nTra}</b></div>
 <div class=c><div class=mu>Tiền nhập hàng</div><b>${money(sum(N,'tong'))}</b></div><div class=c><div class=mu>Số đơn nhập</div><b>${N.length}</b></div>
@@ -858,10 +858,10 @@ ${Object.keys(pm).filter(k=>pm[k]).length?`<div class=c><b>Thu theo hình thức
 <div class=c><div class=r><b>Sổ thu chi (phiếu thu / phiếu chi)</b><button class=b onclick="fCp()">+ Thêm</button></div>
 ${[...C].sort((a,b)=>b.ngay.localeCompare(a.ngay)).map(c=>`<div class=r style="padding:5px 0"><span>${c.ngay} · ${esc(c.ten)||'(không ghi chú)'}</span><span class="${c.loai=='thu'?'ok':''}">${c.loai=='thu'?'+':'−'}${money(c.sotien)} <button class="b g" onclick="dCp('${c.id}')">Xoá</button></span></div>`).join('')||'<div class=mu>Chưa có phiếu thu/chi trong kỳ này.</div>'}</div>
 `;const KHOL=`<div class=c><b>Nhập / xuất kho gần đây</b>${S.kho.slice(-15).reverse().map(k=>`<div class=mu>${k.ngay} · ${esc(k.ten)} · <span class="${k.sl<0?'er':'ok'}">${k.sl>0?'+':''}${k.sl}</span> ${esc(k.gc)}</div>`).join('')||'<div class=mu>Chưa có.</div>'}</div>
-`;const FILES=`<div class=c><b>Nhập dữ liệu từ Sapo</b><div class=mu>Chọn cùng lúc nhiều file Excel xuất từ Sapo (sản phẩm, tồn kho, đơn nhập hàng, đơn hàng, đơn trả hàng...). App tự nhận dạng từng file.</div>
-<div style="margin-top:8px"><button class=b onclick="impSapo()">Chọn file Excel từ Sapo</button></div>
-${S.dh.some(d=>d.ls)?`<label>Giá vốn ước tính cho đơn nhập từ Sapo (% doanh thu)</label><input type=number min=0 max=100 value="${S.cfg.tlv||''}" placeholder="Ví dụ: 55" onchange="S.cfg.tlv=+this.value||0;save('cfg');render()"><div class=mu>File đơn hàng của Sapo không có giá vốn từng đơn. Nếu để trống, lợi nhuận gộp của các đơn này không tính giá vốn.</div>`:''}</div>
-<div class=c><b>Xuất file Excel (theo mẫu Sapo)</b><div class=mu>Gộp nhiều bảng vào một file Excel, mỗi bảng là một tab. Tích chọn các bảng cần xuất:</div>
+`;const FILES=`<div class=c><b>Nhập dữ liệu từ file mẫu</b><div class=mu>Chọn cùng lúc nhiều file Excel mẫu (sản phẩm, tồn kho, đơn nhập hàng, đơn hàng, đơn trả hàng...). App tự nhận dạng từng file.</div>
+<div style="margin-top:8px"><button class=b onclick="impSapo()">Chọn file Excel mẫu</button></div>
+${S.dh.some(d=>d.ls)?`<label>Giá vốn ước tính cho đơn nhập từ file mẫu (% doanh thu)</label><input type=number min=0 max=100 value="${S.cfg.tlv||''}" placeholder="Ví dụ: 55" onchange="S.cfg.tlv=+this.value||0;save('cfg');render()"><div class=mu>File đơn hàng mẫu không có giá vốn từng đơn. Nếu để trống, lợi nhuận gộp của các đơn này không tính giá vốn.</div>`:''}</div>
+<div class=c><b>Xuất file theo mẫu</b><div class=mu>Gộp nhiều bảng vào một file Excel, mỗi bảng là một tab. Tích chọn các bảng cần xuất:</div>
 <div id=xlsel style="margin:8px 0">${XL_SHEETS.map(s=>`<label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--tx);font-size:14px"><input type=checkbox checked value="${s[0]}" style="width:20px;height:20px;flex:none">${s[1]} <span class=mu>(${s[2]()})</span></label>`).join('')}</div>
 <div class=r><button class=b onclick="xuatXlsx()">Xuất file Excel</button></div></div>
 <div class=c><b>Sao lưu dữ liệu</b><div class=mu>Dữ liệu chỉ nằm trên thiết bị này. Hãy xuất file sao lưu định kỳ.</div>
@@ -917,7 +917,7 @@ asc.forEach(b=>{if(emp(b))gr.push(b);else{flush();body+=bcTr(line(b))}});flush()
 const tb=`<div class=cvb style="display:flex;background:var(--bg);border-radius:10px;padding:3px;margin:8px 0 4px">${[['dt','Doanh thu'],['lp','Lợi nhuận']].map(t=>`<button onclick="bcDt='${t[0]}';render()" style="flex:1;border:0;border-radius:8px;padding:8px 4px;font-size:14px;font-weight:700;cursor:pointer;background:${bcDt==t[0]?'var(--pr)':'transparent'};color:${bcDt==t[0]?'#fff':'var(--mu)'}">${t[1]}</button>`).join('')}</div>`;
 return bcCard('rev','DOANH THU',money(A.dt),A.D.length+' đơn hàng'+(A.nChua?' · chưa thu '+money(A.chuaThu)+' ('+A.nChua+' đơn)':''),pctP(A.dt,B?B.dt:null),(A.tra?`<div class="c" style="margin:0 0 8px;border-left:5px solid var(--rp)"><div class=r><span>Giá trị ${A.D.length} đơn trong kỳ</span><b>${money(A.giaDon)}</b></div><div class=r><span>− Hàng trả lại nhận trong kỳ (${A.nTra} lượt)</span><b style="color:var(--rpt)">− ${money(A.tra)}</b></div>${A.RD.map(r=>`<div class=mu style="padding-left:10px;cursor:pointer" onclick="vDhx('${r.id}')">↳ ${esc(r.ma)} · ${esc(r.kh)} · đơn ngày ${r.ngayDon.split('-').reverse().join('/')} · nhận trả ${r.ngayNhan.split('-').reverse().join('/')}: − ${money(r.gt)}</div>`).join('')}<div class=r style="border-top:1px solid var(--bd);margin-top:4px;padding-top:4px"><b>= Doanh thu</b><b>${money(A.dt)}</b></div></div>`:'')+'<b>Doanh thu</b> = tổng giá trị các đơn hàng theo ngày đơn (đã thanh toán hay chưa đều tính), bỏ đơn đã huỷ, đã trừ chiết khấu và trừ hàng trả lại theo <b>ngày nhận hàng trả</b>.')
 +'<div class=cvb>'+bcCard('lp','LỢI NHUẬN GỘP',money(A.gop),'Tỷ suất LN: '+(A.dt?Math.round(A.gop/A.dt*100):0)+'%',pctP(A.gop,B?B.gop:null),'<b>Lợi nhuận gộp = Doanh thu − Giá vốn.</b>')+'</div>'
-+`<div class=c><b>Bảng chi tiết</b>${tb}<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:auto">${bcTr(cols.map(x=>`<span class=mu>${x}</span>`))}${body}${bcTr(tot,1)}</table>${A.noCost?`<div class=er style="margin-top:8px;font-size:13px"><b>Lưu ý:</b> ${A.noCost} đơn từ Sapo chưa có giá vốn ${S.cfg.tlv?'(ước tính '+S.cfg.tlv+'% doanh thu)':'nên lợi nhuận chưa chính xác'}.</div>`:''}</div>`
++`<div class=c><b>Bảng chi tiết</b>${tb}<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:auto">${bcTr(cols.map(x=>`<span class=mu>${x}</span>`))}${body}${bcTr(tot,1)}</table>${A.noCost?`<div class=er style="margin-top:8px;font-size:13px"><b>Lưu ý:</b> ${A.noCost} đơn từ file mẫu chưa có giá vốn ${S.cfg.tlv?'(ước tính '+S.cfg.tlv+'% doanh thu)':'nên lợi nhuận chưa chính xác'}.</div>`:''}</div>`
 +`<details class=c><summary style="cursor:pointer;font-weight:700">Báo cáo lãi lỗ, tình trạng đơn hàng, sổ thu chi...</summary><div style="margin-top:8px">${D.MORE}</div></details>`}
 /* ===== ĐỐI CHIẾU TỒN KHO & KIỂM KÊ =====
    Tồn đúng = Tồn đầu (S.tkb, mốc) + Tổng số lượng trong sổ kho (S.kho) theo SKU. */
@@ -984,10 +984,10 @@ return vDoiChieu()+vKiemKe()+`<div class=c style="text-align:center"><div style=
 <div style="letter-spacing:.3px">TỒN KHO CUỐI KỲ</div><div style="font-size:32px;font-weight:800;color:#0a6bd6;margin:4px 0"><span class=cv>${money(Math.round(K.v))} <span style="font-size:16px">đ</span></span></div><div style="font-size:20px;font-weight:700">SL: ${money(K.q)}</div>
 <div class=mu style="margin-top:6px">Giá trị tồn kho = Số lượng × Giá vốn (giá vốn bình quân hiện tại)${late?'. Tồn cuối kỳ được tính lùi từ tồn hiện tại theo sổ nhập/xuất của app.':''}</div>
 <div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--bd);margin-top:14px;padding-top:14px;text-align:left"><div><div class=mu style="font-size:15px">Nhập trong kỳ</div><div style="font-size:20px;font-weight:800"><span class=cv>${money(K.nv)} đ</span></div><div class=mu>SL: ${money(K.nq)} · ${K.N.length} đơn nhập</div></div><div style="text-align:right"><div class=mu style="font-size:15px">Xuất trong kỳ</div><div style="font-size:20px;font-weight:800"><span class=cv>${money(Math.round(K.xv))} đ</span></div><div class=mu>SL: ${money(K.xq)} · ${K.X.length} đơn xuất</div></div></div>
-<div class=mu style="margin-top:10px;text-align:left;font-size:12.5px">Nhập = giá trị các đơn nhập hàng trong kỳ. Xuất = giá vốn hàng đã xuất kho cho đơn hàng trong kỳ (đơn nhập từ Sapo chưa có giá vốn thì không tính vào giá trị).</div></div>
+<div class=mu style="margin-top:10px;text-align:left;font-size:12.5px">Nhập = giá trị các đơn nhập hàng trong kỳ. Xuất = giá vốn hàng đã xuất kho cho đơn hàng trong kỳ (đơn nhập từ file mẫu chưa có giá vốn thì không tính vào giá trị).</div></div>
 <div class=c><b>Nhập / xuất kho trong kỳ</b>${log.map(k=>`<div class=mu style="padding:3px 0">${vn(k.ngay)} · ${esc(k.ten)} · <span class="${k.sl<0?'er':'ok'}">${k.sl>0?'+':''}${k.sl}</span> ${esc(k.gc)}</div>`).join('')||'<div class=mu>Không có phát sinh trong kỳ.</div>'}</div>`}
 function vBc(){if(pt=='all')pt='thang';const D=bcData();
-return `<div class=bcw>${bcHead()}${ctl()}${bct=='kho'?vBcKho(D):vBcBan(D)}${vBm()}${vRac()}${vNk()}<details class=c><summary style="cursor:pointer;font-weight:700">Dữ liệu: nhập file Sapo, xuất Excel, sao lưu</summary><div style="margin-top:8px">${D.FILES}</div></details></div>`}
+return `<div class=bcw>${bcHead()}${ctl()}${bct=='kho'?vBcKho(D):vBcBan(D)}${vBm()}${vRac()}${vNk()}<details class=c><summary style="cursor:pointer;font-weight:700">Nhập - Xuất - Sao lưu dữ liệu</summary><div style="margin-top:8px">${D.FILES}</div></details></div>`}
 function fCp(){mod(`<h3>Thêm phiếu thu / chi</h3><label>Loại</label><select id=a4><option value=chi>Phiếu chi (thuê, lương, vận chuyển...)</option><option value=thu>Phiếu thu (thu nhập khác)</option></select>
 <label>Ngày</label><input id=a1 type=date value="${today()}"><label>Nội dung</label><input id=a2><label>Số tiền</label><input id=a3 class=mn inputmode=numeric>
 <div class=r style="margin-top:12px"><span></span><span><button class="b g" onclick=cl()>Huỷ</button> <button class=b onclick=sCp()>Lưu</button></span></div>`)}
@@ -1109,7 +1109,7 @@ if(!window.XLSX){PRG.set(21,'Đang nạp thư viện Excel...');const r=await L;
 PRG.log('Thư viện Excel sẵn sàng ('+xlsInfo()+')');PRG.set(26,'Đang giải nén file Excel...');await frame();
 const wb=XLSX.read(new Uint8Array(buf),{type:'array',dense:true}),rd=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}):null;
 PRG.set(48,'Đang đọc các bảng dữ liệu...');await frame();
-const m=rd('_bk');if(!m||!m[0]||m[0][0]!='ban-hang-backup')throw new Error('Đây không phải file sao lưu của app (thiếu tab _bk). Nếu là file xuất từ Sapo, hãy dùng nút "Chọn file Excel từ Sapo".');
+const m=rd('_bk');if(!m||!m[0]||m[0][0]!='ban-hang-backup')throw new Error('Đây không phải file sao lưu của app (thiếu tab _bk). Nếu là file Excel mẫu, hãy dùng nút "Chọn file Excel mẫu".');
 const un=v=>typeof v=='string'&&v.startsWith(JP)?JSON.parse(v.slice(JP.length)):v;
 const o=E(),DS=wb.SheetNames.filter(n=>n.startsWith('d_'));let q=0;
 for(const n of DS){const a=rd(n)||[],cols=a[0]||[];o[n.slice(2)]=a.slice(1).filter(r=>r.some(x=>x!=null)).map(r=>{const x={};cols.forEach((c,j)=>{if(r[j]!=null)x[c]=un(r[j])});return x});
@@ -1152,7 +1152,7 @@ if(JB.some(j=>j.t=='nh'||j.t=='dh')&&!hasSp&&!S.sp.length)w.push('Chưa có danh
 if(JB.some(j=>j.t=='dh')&&S.dh.some(d=>!d.ls))w.push('App đang có đơn hàng tạo thủ công hoặc dữ liệu demo. Đơn trùng mã sẽ được giữ nguyên, không bị ghi đè. Nên xoá dữ liệu demo trước khi nhập dữ liệu thật.');
 if(JB.some(j=>j.t=='ton'))w.push('Báo cáo tồn kho sẽ ghi đè số lượng tồn và giá vốn của các sản phẩm trùng mã SKU.');
 const img=JB.some(j=>j.t=='sp'&&j.rows.some(r=>/^https?:/.test(tx(r['Ảnh đại diện']))));
-mod(`<h3>Nhập dữ liệu từ Sapo</h3>${JB.map(j=>`<div class=r style="padding:4px 0"><span>${esc(NAME[j.t])}<div class=mu>${esc(j.f)}</div></span><b>${cnt(j)} dòng</b></div>`).join('')||'<div class=mu>Không có file hợp lệ.</div>'}
+mod(`<h3>Nhập dữ liệu từ file mẫu</h3>${JB.map(j=>`<div class=r style="padding:4px 0"><span>${esc(NAME[j.t])}<div class=mu>${esc(j.f)}</div></span><b>${cnt(j)} dòng</b></div>`).join('')||'<div class=mu>Không có file hợp lệ.</div>'}
 ${bad.length?`<div class=er>Không nhận dạng được: ${bad.map(esc).join(', ')}</div>`:''}
 ${hasSp?`<label style="display:flex;gap:8px;align-items:center"><input type=checkbox id=ow style="width:auto" ${S.sp.length?'':'checked'}> Ghi đè tồn kho và giá vốn của sản phẩm đã có</label>`:''}
 ${img?`<label style="display:flex;gap:8px;align-items:center"><input type=checkbox id=wi style="width:auto" checked> Lưu liên kết ảnh sản phẩm (cần internet để hiển thị)</label>`:''}
@@ -1292,23 +1292,23 @@ let aimg=[],aq='';
 const isUrl=s=>/^https?:/i.test(String(s));
 const dlCount=()=>{let p=0,n=0;for(const id in IM){const u=ims(id).filter(isUrl);if(u.length){p++;n+=u.length}}return[p,n]};
 let dlRun=false,dlStop=false;
-function dlCard(){const[p,n]=dlCount();return `<div class=c><b>Tải ảnh từ link Sapo về máy</b>
-${n?`<div class=mu>Có <b>${n}</b> ảnh của <b>${p}</b> sản phẩm đang dùng link Sapo (cần mạng mới hiện). Bấm nút dưới đây để tải về lưu hẳn trong máy. Ảnh nào tải xong sẽ <b>thay thế hoàn toàn</b> link gốc (không giữ lại link).</div>
+function dlCard(){const[p,n]=dlCount();return `<div class=c><b>Tải ảnh từ link mẫu về máy</b>
+${n?`<div class=mu>Có <b>${n}</b> ảnh của <b>${p}</b> sản phẩm đang dùng link mẫu (cần mạng mới hiện). Bấm nút dưới đây để tải về lưu hẳn trong máy. Ảnh nào tải xong sẽ <b>thay thế hoàn toàn</b> link gốc (không giữ lại link).</div>
 <div class=r style="margin-top:10px"><button class=b id=dlb onclick="dlAll()" ${dlRun?'disabled':''}>Tải toàn bộ ảnh sản phẩm về máy</button><button class="b g" id=dls onclick="dlStop=true;this.disabled=true" style="display:${dlRun?'inline-block':'none'}">Dừng</button></div>
 <div id=dlp class=mu style="margin-top:8px"></div><div id=dlbar style="height:8px;background:var(--bg);border-radius:6px;margin-top:6px;overflow:hidden;display:none"><div id=dlf style="height:100%;width:0;background:var(--pr)"></div></div>`
-:`<div class=mu>Không còn ảnh nào dùng link Sapo: toàn bộ ảnh sản phẩm đã được lưu trong máy.</div>`}</div>`}
+:`<div class=mu>Không còn ảnh nào dùng link mẫu: toàn bộ ảnh sản phẩm đã được lưu trong máy.</div>`}</div>`}
 const dlOne=async u=>{try{const r=await fetch(u,{mode:'cors',cache:'force-cache'});if(!r.ok)throw 0;return await rsz(await r.blob())}catch(e){}
 return await new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.75))}catch(e){no(e)}};im.onerror=()=>no(new Error('x'));im.src=u})};
 async function dlAll(){if(dlRun)return;if(navigator.onLine===false)return alert('Điện thoại/máy đang không có mạng. Hãy bật mạng rồi thử lại.');
 const jobs=[];for(const id in IM)ims(id).forEach((s,i)=>{if(isUrl(s))jobs.push({id,i,u:s})});if(!jobs.length)return;
-if(!confirm('Tải '+jobs.length+' ảnh về máy?\nẢnh tải thành công sẽ thay thế link Sapo. Bạn nên bấm "Xuất sao lưu" trước.'))return;
+if(!confirm('Tải '+jobs.length+' ảnh về máy?\nẢnh tải thành công sẽ thay thế link mẫu. Bạn nên bấm "Xuất sao lưu" trước.'))return;
 dlRun=true;dlStop=false;$('#dlb').disabled=true;$('#dls').style.display='inline-block';$('#dlbar').style.display='block';
 let done=0,ok=0,bad=0,pend={},nx=0;const T=jobs.length;
 const flush=async()=>{const ids=Object.keys(pend);pend={};for(const id of ids){imgSet(id,IM[id])}save('sp');await flush()};
 const upd=()=>{const e=$('#dlp');if(e){e.textContent='Đang tải '+done+'/'+T+' · thành công '+ok+' · lỗi '+bad;$('#dlf').style.width=Math.round(done/T*100)+'%'}};
 const w=async()=>{while(!dlStop){const j=jobs[nx++];if(!j)break;try{const d=await dlOne(j.u);const a=ims(j.id).slice();if(a[j.i]===j.u){a[j.i]=d;IM[j.id]=a;delete IMW[j.id];pend[j.id]=1}ok++}catch(e){bad++}done++;upd();if(done%20==0)await flush()}};
 await Promise.all([w(),w(),w(),w()]);await flush();dlRun=false;
-const msg=(dlStop?'Đã dừng. ':'Xong. ')+'Đã lưu về máy '+ok+' ảnh'+(bad?', '+bad+' ảnh lỗi (giữ nguyên link, có thể thử lại sau)':'')+'.'+(bad&&!ok?'\n\nNếu toàn bộ ảnh lỗi, có thể máy chủ ảnh Sapo không cho tải trực tiếp từ app. Hãy báo lại để chuyển sang cách nhập ảnh theo mã SKU.':'');
+const msg=(dlStop?'Đã dừng. ':'Xong. ')+'Đã lưu về máy '+ok+' ảnh'+(bad?', '+bad+' ảnh lỗi (giữ nguyên link, có thể thử lại sau)':'')+'.'+(bad&&!ok?'\n\nNếu toàn bộ ảnh lỗi, có thể máy chủ ảnh mẫu không cho tải trực tiếp từ app. Hãy báo lại để chuyển sang cách nhập ảnh theo mã SKU.':'');
 if(tab=='anh')render();alert(msg)}
 function vAnh(){return dlCard()+`<div class=c><b>Ảnh sản phẩm</b><div class=mu>Chọn nhiều ảnh từ máy trong một lần, sau đó gán tất cả vào một sản phẩm có sẵn hoặc tạo sản phẩm mới.</div>
 <div class=r style="margin-top:10px"><button class=b onclick="aPick()">${aimg.length?'+ Chọn thêm ảnh':'Chọn ảnh từ máy'}</button>${aimg.length?`<button class="b g" onclick="aimg=[];render()">Bỏ hết ảnh đã chọn</button>`:''}</div></div>
@@ -1390,7 +1390,7 @@ LG('sTra','Tạo đơn trả hàng',{t:'dh',id:0});LG('hoanTra','Hoàn tiền tr
 LG('gNhTr','Đã trả hàng NCC',{d:a=>a[1]});LG('gNhHoan','NCC đã hoàn tiền',{d:a=>a[1]});LG('kkDone','Cân bằng kho',{t:'kk',id:0});
 LG('dcFix','Đối chiếu tồn',{d:a=>(a[1]=='s'?'theo sổ kho':'giữ tồn, ghi điều chỉnh')+' · '+(a[0]?((S.sp.find(p=>p.id==a[0])||{}).ten||''):'tất cả sản phẩm lệch')});
 LG('bApply','Đổi trạng thái hàng loạt',{pre:()=>new Map(S.dh.map(d=>[d.id,d.tt])),d:(a,c)=>{const ch=S.dh.filter(d=>c.x.has(d.id)&&c.x.get(d.id)!==d.tt);return ch.length+' đơn → '+(ch[0]?TT[ch[0].tt]||ch[0].tt:'')}});
-LG('runImport','Nhập file Sapo',{pre:()=>JB.map(j=>NAME[j.t]).join(', '),d:(a,c)=>c.x});
+LG('runImport','Nhập file mẫu',{pre:()=>JB.map(j=>NAME[j.t]).join(', '),d:(a,c)=>c.x});
 wrapA('xoaAll',()=>({nk:S.nk}),(a,c)=>{S.nk=c.nk||[];nkAdd('Xoá toàn bộ dữ liệu','');save()});
 
 /* ===== BẢO MẬT: KHOÁ PIN & ẨN GIÁ VỐN =====
