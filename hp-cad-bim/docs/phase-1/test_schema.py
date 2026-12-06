@@ -1,0 +1,25 @@
+# Kiểm tra nhanh schema.sql: python3 test_schema.py schema.sql
+import sqlite3, sys
+db = sqlite3.connect(":memory:")
+db.executescript(open(sys.argv[1], encoding="utf-8").read())
+c = db.cursor()
+c.execute("INSERT INTO txn(mode,command) VALUES('CAD','LINE')")
+c.execute("INSERT INTO layer(id,name) VALUES('L1','A-WALL')")
+c.execute("INSERT INTO level(id,name,elevation_mm) VALUES('LV1','Tầng 1',0)")
+c.execute("INSERT INTO family(id,name,category,kind) VALUES('F1','Basic Wall','Wall','SYSTEM')")
+c.execute("INSERT INTO element_type(id,family_id,name) VALUES('T1','F1','Tường gạch 220')")
+c.execute("INSERT INTO type_layer VALUES('T1',0,'Structure',220,NULL)")
+c.execute("INSERT INTO element(id,domain,category,layer_id,created_txn,modified_txn) VALUES('C1','CAD','Line','L1',1,1)")
+c.execute("INSERT INTO element(id,domain,category,level_id,type_id,created_txn,modified_txn) VALUES('B1','BIM','Wall','LV1','T1',1,1)")
+# BIM without type must fail
+try:
+    c.execute("INSERT INTO element(id,domain,category,created_txn,modified_txn) VALUES('B2','BIM','Wall',1,1)"); print("FAIL: check missing")
+except sqlite3.IntegrityError: print("OK: BIM wall without type rejected")
+c.execute("INSERT INTO cad_bim_link VALUES('K1','C1','B1','CAD_TO_BIM','WALL_FROM_PARALLEL_LINES',1,1,'IN_SYNC')")
+c.execute("UPDATE element SET revision=2 WHERE id='C1'")
+print("after CAD edit:", c.execute("SELECT state FROM cad_bim_link").fetchone()[0])
+c.execute("UPDATE element SET revision=2 WHERE id='B1'")
+print("after BIM edit:", c.execute("SELECT state FROM cad_bim_link").fetchone()[0])
+c.execute("INSERT INTO element_rtree VALUES(1,0,1000,0,200,0,3000)")
+print("rtree hits:", c.execute("SELECT count(*) FROM element_rtree WHERE max_x>=500 AND min_x<=600").fetchone()[0])
+print("tables:", c.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0])
